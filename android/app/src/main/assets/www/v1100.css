@@ -1,0 +1,31 @@
+/* ===== BAKER TERMINAL · v19.10 年鉴样式 ===== */
+#pane-annals .y1100-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+}
+#pane-annals .y1100-h {
+  font: 600 12px/1.5 var(--font-ui, sans-serif);
+  color: var(--accent);
+  letter-spacing: .06em;
+  margin: 14px 2px 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+#pane-annals .y1100-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+#pane-annals .y1100-dim { color: var(--dim); font-size: 11px; }
+#pane-annals .y1100-note { margin-top: 6px; line-height: 1.9; }
+#pane-annals .y1100-left { margin-left: auto; color: var(--gold); font: 600 12px/1 var(--font-num, monospace); }
+#pane-annals .y1100-chip {
+  font: 600 10px/1 var(--font-num, monospace);
+  padding: 3px 6px; border: 1px solid var(--accent); color: var(--accent); border-radius: 2px;
+}
+#pane-annals .y1100-btn {
+  padding: 5px 10px; background: var(--accent); color: #111; border: 1px solid var(--accent);
+  font: 600 11px/1 var(--font-ui, sans-serif); cursor: pointer;
+}
+#pane-annals .y1100-btn.ghost { background: transparent; color: var(--txt); border-color: var(--line); }
+#pane-annals .y1100-btn:hover { filter: brightness(1.1); }
+#pane-annals .y1100-empty { color: var(--dim); font-size: 12px; padding: 8px 10px; border: 1px dashed var(--line); margin-bottom: 8px; }

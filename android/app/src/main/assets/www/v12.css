@@ -1,0 +1,229 @@
+/* ══════════════════════════════════════════════════════════════
+   v12 · 舆论面板 / 季度报表 / 跨资产传导
+   ══════════════════════════════════════════════════════════════ */
+
+.v12head {
+  padding: 12px 12px 8px;
+  border-bottom: 1px solid #16222e;
+}
+.v12head b {
+  display: block;
+  font-size: 14px;
+  color: #d6e6ec;
+  letter-spacing: .5px;
+}
+.v12sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: #6b7f8c;
+}
+.v12note {
+  margin: 8px 12px;
+  padding: 7px 9px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: #8f9fa8;
+  background: #0d151c;
+  border-left: 2px solid #2c4250;
+  border-radius: 3px;
+}
+.v12sec {
+  margin: 10px 12px 14px;
+}
+.v12ttl {
+  font-size: 11px;
+  color: #93a8b3;
+  letter-spacing: .4px;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.v12ttl em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: #5d707c;
+}
+.v12empty {
+  padding: 10px;
+  font-size: 10.5px;
+  color: #5d707c;
+  text-align: center;
+  border: 1px dashed #1b2833;
+  border-radius: 4px;
+}
+
+/* ── 媒体列表 ── */
+.mlist { padding: 0 12px 4px; }
+.mrow {
+  padding: 8px 0 9px;
+  border-bottom: 1px solid #101a24;
+}
+.mrow.off { opacity: .45; }
+.ml1 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.mnm {
+  font-size: 11.5px;
+  color: #cfe0e6;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mtag {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #7fd4dd;
+  background: #10242a;
+  border: 1px solid #1c3a44;
+  white-space: nowrap;
+}
+.mblk {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #d08a8a;
+  background: #2a1414;
+  border: 1px solid #43201f;
+}
+.mtrust {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: #cfe0e6;
+}
+.mtrust.up { color: #4fbf8f; }
+.mtrust.down { color: #d05a5a; }
+.mbar {
+  height: 4px;
+  background: #0e1720;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+.mbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #1d5f6b, #48d6e0);
+  border-radius: 2px;
+  transition: width .3s;
+}
+.ml2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  font-size: 9.5px;
+  color: #6b7f8c;
+  align-items: center;
+}
+.ml2 .mbull { color: #d98f6a; }
+.ml2 .mbear { color: #6f9fd0; }
+.ml2 .mmid { color: #7d8f9a; }
+.mbtn {
+  margin-left: auto;
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #121d26;
+  color: #8aa0ab;
+  border: 1px solid #22323e;
+  cursor: pointer;
+}
+.mbtn:hover {
+  color: #48d6e0;
+  border-color: #2b6672;
+}
+.mspark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+  margin-top: 6px;
+}
+.mspark i {
+  width: 6px;
+  flex: none;
+  border-radius: 1px;
+  background: #27353f;
+}
+.mspark i.a { background: #2f7d62; }
+.mspark i.p { background: #8a7434; }
+.mspark i.r { background: #7c4038; }
+.mspark i.f { background: #4a2f4a; }
+
+/* ── 跨资产传导 ── */
+.xlist { display: flex; flex-direction: column; gap: 3px; }
+.xrow {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 2px 6px;
+  padding: 4px 6px;
+  font-size: 9.5px;
+  background: #0d151c;
+  border-radius: 3px;
+}
+.xd { color: #5d707c; font-family: ui-monospace, monospace; }
+.xn { color: #b8ccd4; }
+.xt {
+  grid-column: 1 / -1;
+  color: #5f7682;
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 季度报表 ── */
+#pane-co { padding-bottom: 190px; }
+#pane-media { padding-bottom: 40px; }
+.qrep { margin-top: 14px; }
+.qtab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+.qtab th {
+  text-align: right;
+  padding: 4px 5px;
+  color: #5d707c;
+  font-weight: 400;
+  border-bottom: 1px solid #16222e;
+  white-space: nowrap;
+}
+.qtab th:first-child, .qtab td:first-child { text-align: left; }
+.qtab td {
+  text-align: right;
+  padding: 5px;
+  color: #b8ccd4;
+  border-bottom: 1px solid #0e1720;
+  white-space: nowrap;
+}
+.qtab tr:hover td { background: #0d1720; }
+.qtab td.up { color: #4fbf8f; }
+.qtab td.down { color: #d05a5a; }
+.qtab td.beat { color: #4fbf8f; }
+.qtab td.miss { color: #d05a5a; }
+.qtab td.inline { color: #8f9fa8; }
+.qsum {
+  margin-top: 7px;
+  font-size: 9.5px;
+  line-height: 1.7;
+  color: #6b7f8c;
+}
+.qsum b { color: #cfe0e6; font-weight: 500; }
+
+@media (max-width: 720px) {
+  .qtab { font-size: 9px; }
+  .qtab th, .qtab td { padding: 4px 3px; }
+}
+/* v12 补丁：公司公告里的新闻编号不能折行 */
+#pane-co .crow { display: flex; gap: 8px; align-items: baseline; }
+#pane-co .crow > .mono { flex: none; white-space: nowrap; font-size: 10px; }
+#pane-co .crow > span:last-child { font-size: 11px; line-height: 1.5; color: #b8ccd4; }
+.qtab th, .qtab td { padding: 4px 3px; }

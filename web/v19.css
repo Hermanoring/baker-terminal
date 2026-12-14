@@ -1,0 +1,59 @@
+/* v19.0 城市经济面板 */
+.v19-head { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; }
+.v19-head b { font-size: 15px; color: #f2e2b8; }
+.v19-head span { font-size: 11px; color: #8b9bb4; }
+.v19-total { font-size: 11px; color: #a9b6c9; background: #10151d; border: 1px solid #202a38; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+.v19-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v19-card { background: #131922; border: 1px solid #24303f; border-radius: 8px; padding: 8px; }
+.v19-card.down { border-color: #7a3b2c; }
+.v19-city { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.v19-city b { font-size: 13px; color: #f0d9a8; }
+.v19-city span { font-size: 10px; color: #7d8ca3; }
+.v19-city i { font-style: normal; font-size: 10px; color: #6bb1e8; border: 1px solid #2c4a63; border-radius: 4px; padding: 0 3px; }
+.v19-row { display: flex; justify-content: space-between; font-size: 11px; color: #aab6c8; padding: 2px 0; }
+.v19-row b { color: #e8eef7; font-weight: 600; }
+.v19-row b.up { color: #62d08a; }
+.v19-row b.downv { color: #e0776a; }
+.v19-down { font-size: 10px; color: #e8a05f; border: 1px dashed #7a4d2c; border-radius: 4px; padding: 3px 6px; margin: 4px 0; }
+.v19-btn { width: 100%; margin-top: 6px; background: #1b2533; color: #d8c48f; border: 1px solid #3a4a5f; border-radius: 6px; padding: 5px 0; font-size: 11px; cursor: pointer; }
+.v19-btn:hover { background: #243244; }
+.v19-empty { font-size: 12px; color: #8b9bb4; padding: 12px; }
+@media (max-width: 460px) { .v19-grid { grid-template-columns: 1fr; } }
+
+/* ── v19.2 · 页签溢出：横向滚动，不换行、不裁切 ── */
+.col .tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.col .tabs button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 9px 11px;
+}
+.col .tabs::-webkit-scrollbar { height: 4px; }
+.col .tabs::-webkit-scrollbar-thumb { background: rgba(148,163,184,.28); border-radius: 2px; }
+/* ── v19.2 撮合 2.0 ── */
+.mt19box { margin-top: 10px; border: 1px solid rgba(110,231,255,.14); border-radius: 8px; padding: 10px 12px; background: rgba(12,17,24,.6); }
+.mt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.mt-head h3 { margin: 0; font-size: 13px; letter-spacing: .04em; color: var(--fg); }
+.mt-sub { font-size: 11px; color: var(--dim); }
+.mt-sub b { color: #9fe8ff; font-weight: 600; }
+.mt-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.mt-form select, .mt-form input { height: 28px; font-size: 12px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid rgba(110,231,255,.1); background: #0b1118; color: var(--fg); }
+.mt-form select { flex: 1 1 150px; min-width: 120px; }
+.mt-form input { width: 88px; }
+.mt-side { display: flex; border: 1px solid rgba(110,231,255,.12); border-radius: 6px; overflow: hidden; }
+.mt-b { height: 28px; padding: 0 10px; font-size: 12px; border: 0; background: transparent; color: var(--dim); cursor: pointer; }
+.mt-b.on.buy { background: rgba(255,90,110,.16); color: #ff8fa0; }
+.mt-b.on.sell { background: rgba(90,231,180,.14); color: #6fe3a8; }
+.mt-go { height: 28px; padding: 0 14px; font-size: 12px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; font-weight: 600; }
+.mt-go.buy { background: rgba(255,90,110,.18); color: #ff8fa0; border-color: rgba(255,90,110,.35); }
+.mt-go.sell { background: rgba(90,231,180,.16); color: #6fe3a8; border-color: rgba(90,231,180,.32); }
+.mt-hint { font-size: 11px; color: var(--dim); margin: 2px 0 8px; }
+.mt-hint b { color: #cfe9f5; font-weight: 600; }
+.mt-live { margin-top: 4px; }
+.mt-live td.c, .mt-live th.c { text-align: left; font-size: 11px; color: var(--dim); }
+.mt-donelist { margin-top: 6px; border-top: 1px dashed rgba(110,231,255,.1); padding-top: 6px; }
+.mt-done { font-size: 11px; color: var(--dim); line-height: 1.7; }
+.mt-done b { color: #9fe8ff; font-weight: 600; }

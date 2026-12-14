@@ -1,0 +1,130 @@
+/* v19.3 行情面板 + 推进模式条 */
+
+/* ── 底栏：手动 / 时间流动 ── */
+#bottom { gap: 6px; }
+#m193bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+#m193bar .rtbtn {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line, #22303c);
+  background: transparent;
+  color: var(--dim, #7c8b99);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#m193bar .rtbtn.on {
+  color: #0b1116;
+  background: var(--accent, #4aa8ff);
+  border-color: transparent;
+  font-weight: 600;
+}
+/* 手动模式也保留推进按钮（ui.js 在实时模式会加 .hide，这里覆盖） */
+#bottom #btn-next.keep { display: block !important; }
+#bottom #btn-next.keep.hide { display: block !important; }
+
+/* ── 行情面板 ── */
+#pane-kline {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0;
+}
+#pane-kline.hide { display: none; }
+
+.k193-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 6px 8px 4px;
+  background: linear-gradient(180deg, rgba(9, 14, 20, .96), rgba(9, 14, 20, .86));
+  border-bottom: 1px solid rgba(60, 80, 100, .35);
+}
+.k193-codes {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.k193-codes::-webkit-scrollbar { display: none; }
+.k193-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.k193-seg { display: inline-flex; gap: 3px; }
+.k193-tfs { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+.k193-tools { display: inline-flex; gap: 3px; margin-left: auto; }
+
+.k193-chip {
+  font-size: 11px;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(60, 80, 100, .5);
+  background: rgba(16, 24, 32, .7);
+  color: #93a3b3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.k193-chip.on {
+  color: #0b1116;
+  background: var(--accent, #4aa8ff);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.k193-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  color: #b9c7d4;
+  padding: 3px 1px 0;
+  min-height: 16px;
+}
+.k193-info b { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.k193-info .dim { color: #6b7f92; }
+.k193-info .up { color: #ff6b6b; }
+.k193-info .downv { color: #3ddc97; }
+
+.k193-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 260px;
+  height: clamp(260px, 42vh, 460px);
+  margin: 4px 6px 0;
+  border-radius: 8px;
+  background: rgba(8, 12, 17, .55);
+  border: 1px solid rgba(50, 70, 90, .3);
+  overflow: hidden;
+}
+.k193-body canvas { display: block; width: 100%; height: 100%; }
+
+.k193-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 5px 8px 8px;
+  font-size: 10.5px;
+  color: #5b6b7c;
+}
+.k193-foot .dim { color: #5b6b7c; }
+
+/* 窄屏：压缩高度、隐藏低优先按钮 */
+@media (max-width: 620px) {
+  .k193-body { height: clamp(240px, 38vh, 360px); min-height: 240px; }
+  .k193-tools .k193-chip:nth-child(2),
+  .k193-tools .k193-chip:nth-child(3) { display: none; }
+  .k193-info { font-size: 10.5px; gap: 6px; }
+  #m193bar .rtbtn { padding: 5px 8px; }
+}

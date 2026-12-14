@@ -1,0 +1,37 @@
+/* ===== BAKER TERMINAL · v19.8 二级市场样式 ===== */
+#pane-resale .r198-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+}
+#pane-resale .r198-h {
+  font: 600 12px/1.5 var(--font-ui, sans-serif);
+  color: var(--accent);
+  letter-spacing: .06em;
+  margin: 14px 2px 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+#pane-resale .r198-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0; }
+#pane-resale .r198-dim { color: var(--dim); font-size: 11px; }
+#pane-resale .r198-note { margin-top: 6px; line-height: 1.8; }
+#pane-resale .r198-left { margin-left: auto; color: var(--gold); font-family: var(--font-num, monospace); font-size: 12px; }
+#pane-resale .r198-chip {
+  font: 600 10px/1 var(--font-num, monospace);
+  padding: 3px 6px; border: 1px solid var(--accent); color: var(--accent); border-radius: 2px;
+}
+#pane-resale .r198-bar { height: 4px; background: var(--panel2); border: 1px solid var(--line); margin: 6px 0 2px; }
+#pane-resale .r198-bar i { display: block; height: 100%; background: var(--accent); }
+#pane-resale .r198-btn {
+  padding: 5px 10px; background: var(--accent); color: #111; border: 1px solid var(--accent);
+  font: 600 11px/1 var(--font-ui, sans-serif); cursor: pointer;
+}
+#pane-resale .r198-btn.danger { background: transparent; color: var(--up); border-color: var(--up); }
+#pane-resale .r198-btn:hover { filter: brightness(1.1); }
+#pane-resale .r198-empty { color: var(--dim); font-size: 12px; padding: 8px 10px; border: 1px dashed var(--line); margin-bottom: 8px; }
+#pane-resale .r198-log { display: flex; flex-direction: column; gap: 3px; }
+#pane-resale .r198-logrow { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+#pane-resale .r198-logrow .r198-dim { min-width: 30px; }
+#pane-resale .r198-gain { margin-left: auto; color: var(--down); font-family: var(--font-num, monospace); }

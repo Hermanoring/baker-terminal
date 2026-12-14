@@ -1,0 +1,41 @@
+/* ===== BAKER TERMINAL · v19.9 研究室样式 ===== */
+#pane-lab .l199-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+}
+#pane-lab .l199-h {
+  font: 600 12px/1.5 var(--font-ui, sans-serif);
+  color: var(--accent);
+  letter-spacing: .06em;
+  margin: 14px 2px 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+#pane-lab .l199-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 3px 0; }
+#pane-lab .l199-dim { color: var(--dim); font-size: 11px; }
+#pane-lab .l199-note { margin-top: 6px; line-height: 1.8; }
+#pane-lab .l199-left { margin-left: auto; color: var(--gold); font-family: var(--font-num, monospace); font-size: 12px; }
+#pane-lab .l199-chip {
+  font: 600 10px/1 var(--font-num, monospace);
+  padding: 3px 6px; border: 1px solid var(--accent); color: var(--accent); border-radius: 2px;
+}
+#pane-lab .l199-chip.spec { border-color: var(--down); color: var(--down); }
+#pane-lab .l199-chip.warn { border-color: var(--gold); color: var(--gold); }
+#pane-lab .l199-bar { height: 4px; background: var(--panel2); border: 1px solid var(--line); margin: 6px 0 4px; }
+#pane-lab .l199-bar i { display: block; height: 100%; background: var(--down); }
+#pane-lab .l199-sel {
+  padding: 5px 6px; background: var(--panel2); border: 1px solid var(--line);
+  color: var(--txt); font-family: var(--font-num, monospace); font-size: 11px;
+}
+#pane-lab .l199-btn {
+  padding: 5px 10px; background: var(--accent); color: #111; border: 1px solid var(--accent);
+  font: 600 11px/1 var(--font-ui, sans-serif); cursor: pointer;
+}
+#pane-lab .l199-btn.ghost { background: transparent; color: var(--txt); border-color: var(--line); }
+#pane-lab .l199-btn:hover { filter: brightness(1.1); }
+#pane-lab .l199-empty { color: var(--dim); font-size: 12px; padding: 8px 10px; border: 1px dashed var(--line); margin-bottom: 8px; }
+#pane-lab .l199-log { display: flex; flex-direction: column; gap: 3px; }
+#pane-lab .l199-logrow { font-size: 11px; }

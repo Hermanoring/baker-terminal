@@ -1,0 +1,71 @@
+/* BAKER TERMINAL · v19.12 · 角标 / 翻页 / 空视图 */
+
+.v1911bar .v1911v i.hot {
+  color: var(--accent, #f5b842);
+  opacity: 1;
+  font-weight: 700;
+  animation: v1912pop .3s ease-out;
+}
+.v1911bar .v1911v.on i.hot { color: #22160a; }
+
+@keyframes v1912pop {
+  from { transform: scale(.6); opacity: .2; }
+  to { transform: none; opacity: 1; }
+}
+
+/* 手动动过右栏之后，视图条给个淡提示 */
+.v1911bar.v1912manual::after {
+  content: '右栏已手动固定';
+  margin-left: 6px;
+  font-size: 9px;
+  letter-spacing: .5px;
+  color: var(--dim, #8b97a6);
+  opacity: .55;
+  align-self: center;
+}
+
+/* 页签翻页按钮：只在溢出时出现 */
+.v1912pg {
+  display: none;
+  gap: 4px;
+  padding: 0 8px 6px;
+}
+.v1912pg.on { display: flex; }
+.v1912pg button {
+  flex: 1 1 auto;
+  padding: 3px 0;
+  border: 1px solid var(--line, #1e2732);
+  background: transparent;
+  color: var(--dim, #8b97a6);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.v1912pg button:hover { color: var(--accent, #f5b842); border-color: rgba(245, 184, 66, .5); }
+
+/* 空视图兜底 */
+.v1912empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 8px;
+  padding: 14px 12px;
+  border: 1px dashed var(--line, #1e2732);
+  border-left: 2px solid var(--accent, #f5b842);
+  background: rgba(245, 184, 66, .035);
+}
+.v1912empty b { font-size: 12px; color: var(--ink, #d7e1ec); }
+.v1912empty span { font-size: 11px; line-height: 1.6; color: var(--dim, #8b97a6); }
+.v1912empty button {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--accent, #f5b842);
+  background: transparent;
+  color: var(--accent, #f5b842);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.v1912empty.hide { display: none; }

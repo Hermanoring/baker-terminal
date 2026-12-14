@@ -1,0 +1,79 @@
+/* BAKER TERMINAL · v18 样式：媒体生态 2.0（v18.css） */
+.v18head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 2px 0 6px; }
+.v18head b { font-size: 13px; letter-spacing: .06em; color: #e8eef7; }
+.v18sub { font-size: 10px; color: #7f8fa4; }
+
+.v18pace { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 0 8px; }
+.pacebtn { font: inherit; font-size: 11px; padding: 3px 10px; border-radius: 4px; cursor: pointer;
+  border: 1px solid rgba(140,165,190,.28); background: rgba(18,25,34,.9); color: #b9c7d8; }
+.pacebtn:hover { border-color: rgba(245,184,66,.5); color: #f5d9a4; }
+.pacebtn.on { border-color: #f5b842; background: rgba(245,184,66,.16); color: #f8d98f; }
+
+.kindbar { display: flex; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.06); margin: 0 0 5px; }
+.kindbar i { display: block; height: 100%; }
+.kindlegend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; color: #8697ab; margin-bottom: 10px; }
+.kindlegend i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; }
+
+.v18sec { font-size: 10.5px; letter-spacing: .08em; color: #8fa2b8; margin: 12px 0 6px; padding-top: 8px;
+  border-top: 1px solid rgba(140,165,190,.14); }
+.v18sec .small { letter-spacing: 0; }
+
+/* 机构名录 */
+.outlets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.outlet { border: 1px solid rgba(140,165,190,.16); border-radius: 5px; padding: 6px 8px; background: rgba(13,19,26,.72); }
+.outlet.bull { border-left: 2px solid #62a8d8; }
+.outlet.bear { border-left: 2px solid #e0705f; }
+.outlet.mid { border-left: 2px solid #6f8194; }
+.oline { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.oline b { font-size: 11.5px; color: #dfe8f2; font-weight: 600; }
+.otype { font-size: 9px; color: #6f8194; border: 1px solid rgba(140,165,190,.25); border-radius: 3px; padding: 0 3px; }
+.obar { position: relative; height: 12px; margin: 4px 0 3px; background: rgba(255,255,255,.04); border-radius: 2px; }
+.obar i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px; opacity: .55; }
+.outlet.bull .obar i { background: #62a8d8; }
+.outlet.bear .obar i { background: #e0705f; }
+.outlet.mid .obar i { background: #6f8194; }
+.obar span { position: relative; z-index: 1; font-size: 9px; color: #b9c7d8; padding-left: 4px; line-height: 12px; }
+.ostat { font-size: 9.5px; color: #7f8fa4; }
+
+/* 稿件卡 */
+.art { border: 1px solid rgba(140,165,190,.16); border-left-width: 2px; border-radius: 5px;
+  padding: 7px 9px; margin-bottom: 6px; background: rgba(13,19,26,.72); }
+.art.k-fact { border-left-color: #62a8d8; }
+.art.k-verdict { border-left-color: #8fd694; }
+.art.k-forecast { border-left-color: #f5b842; }
+.art.k-rumor { border-left-color: #e0705f; }
+.art.brief { opacity: .82; }
+.ahead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 9.5px; color: #7f8fa4; }
+.aout { color: #b9c7d8; }
+.ajr { color: #6f8194; }
+.arep, .adeb { font-size: 9px; padding: 0 4px; border-radius: 3px; border: 1px solid; }
+.arep { color: #8fb8d8; border-color: rgba(98,168,216,.4); }
+.adeb { color: #e0705f; border-color: rgba(224,112,95,.45); }
+.atitle { font-size: 11.5px; color: #e6edf6; margin: 4px 0 3px; line-height: 1.45; }
+.abody { font-size: 10.5px; color: #93a3b6; line-height: 1.6; }
+.afoot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 9.5px; color: #66788c; margin-top: 5px; }
+.afoot .mini { margin-left: auto; }
+
+/* 类型徽章（情报流卡片内） */
+.kchip { font-size: 9px; line-height: 1; padding: 2px 4px; border-radius: 3px; border: 1px solid; white-space: nowrap; }
+.kchip.k-fact { color: #62a8d8; border-color: rgba(98,168,216,.45); }
+.kchip.k-verdict { color: #8fd694; border-color: rgba(143,214,148,.45); }
+.kchip.k-forecast { color: #f5b842; border-color: rgba(245,184,66,.45); }
+.kchip.k-rumor { color: #e0705f; border-color: rgba(224,112,95,.45); }
+
+/* 打假台账 */
+.ledger { display: grid; grid-template-columns: 34px 92px 62px 1fr; gap: 6px; align-items: baseline;
+  font-size: 10px; color: #8697ab; padding: 3px 0; border-bottom: 1px dashed rgba(140,165,190,.12); }
+.lturn { color: #66788c; }
+.lout { color: #b9c7d8; }
+.lres { color: #8fd694; }
+.lres.by { color: #f5b842; }
+.lhead { color: #7f8fa4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.v18empty { font-size: 10.5px; color: #66788c; padding: 10px 2px; }
+
+@media (max-width: 640px) {
+  .outlets { grid-template-columns: 1fr 1fr; }
+  .ledger { grid-template-columns: 30px 76px 54px 1fr; }
+  .abody { font-size: 11px; }
+}

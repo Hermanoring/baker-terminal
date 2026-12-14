@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ai.baker.terminal'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "ai.baker.terminal"
+        minSdk 24
+        targetSdk 34
+        versionCode 19190
+        versionName "19.19.0"
+        // 绾湰鍦?WebView 搴旂敤锛氫笉鍚换浣曞師鐢?ABI 搴擄紝鍗曚竴 APK 閫氬悆鎵€鏈夎澶?        ndk { abiFilters.clear() }
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../baker-release.jks")
+            storePassword "bakerTerminal2026"
+            keyAlias "baker"
+            keyPassword "bakerTerminal2026"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // WebView 璧勬簮涓嶅帇缂╋紝鍑忓皯棣栨鍔犺浇鏃剁殑瑙ｅ帇寮€閿€
+    androidResources {
+        noCompress 'html', 'js', 'css', 'png', 'webmanifest', 'txt', 'json'
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/*', '**/LICENSE*', '**/NOTICE*']
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+}

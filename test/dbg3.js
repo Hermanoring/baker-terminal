@@ -1,0 +1,15 @@
+﻿const fs=require('fs'),vm=require('vm');
+const g={};g.globalThis=g;g.console=console;vm.createContext(g);
+['data.js','engine.js','engine6.js','model.js'].forEach(f=>vm.runInContext(fs.readFileSync('D:/Baker/lab/'+f,'utf8'),g,{filename:f}));
+const lm=g.BAKER_LM; lm.load(g.BAKER_DATA);
+g.BAKER_LLM=function(n,facts){ const out=lm.render(facts||{}); return out; };
+const E=new g.BakerEngine('complex',20261206,'solo');
+E.llmEnabled=true; E.narrMode='L1+';
+const tpl=g.BAKER_DATA.EVENT_TPL[3];
+const m=E.COMMODITIES?E.COMMODITIES[0]:null;
+console.log('tpl=',JSON.stringify(tpl).slice(0,120));
+const facts={code:'TSE.GLD',codeName:'赤金',cat:tpl.cat||tpl.tag,dir:1,mag:0.05,cred:0.8,src:'AA'};
+console.log('direct render:',JSON.stringify(lm.render(facts)));
+const n={id:'X',code:facts.code,codeName:facts.codeName,cat:facts.cat,dir:1,mag:0.05,cred:0.8,onset:5,turn:1,src:'AA',effects:[]};
+console.log('llmRender:',JSON.stringify(E.llmRender(n,facts)));
+console.log('gates:',E.gates(n,'测试文本，约 {{PCT}}。'));

@@ -1,0 +1,38 @@
+/* Baker Terminal v18.5 — 金融生态面板（订单簿） */
+.fx-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 6px; }
+.fx-kpi > div { background: #0e151d; border: 1px solid #1d2833; border-radius: 8px; padding: 6px 8px; }
+.fx-kpi span { color: #7c8899; font-size: 11px; }
+.fx-kpi b { display: block; font-size: 14px; margin-top: 2px; color: #dbe6ef; }
+.fx-movers { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.fx-movers .mv { font-size: 11px; color: #a9b8c7; background: #111820; border: 1px solid #1d2833; border-radius: 6px; padding: 3px 6px; cursor: pointer; }
+.fx-scroll { max-height: 300px; overflow: auto; border: 1px solid #1d2833; border-radius: 8px; }
+.fx-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.fx-tbl th { position: sticky; top: 0; background: #0f161e; color: #8b98a8; font-weight: 500; text-align: left; padding: 5px 6px; border-bottom: 1px solid #1d2833; z-index: 1; }
+.fx-tbl th.num, .fx-tbl td.num { text-align: right; }
+.fx-tbl td { padding: 5px 6px; border-bottom: 1px solid #161f29; cursor: pointer; }
+.fx-tbl tr.on td { background: #16222f; }
+.fx-tbl td .nm { color: #dbe6ef; }
+.fx-tbl td .sub { color: #6f7c8b; font-size: 10px; }
+.fx-tbl .dim2 { color: #8fa0b0; }
+.fx-book { margin-top: 8px; border: 1px solid #1d2833; border-radius: 8px; padding: 6px 8px; background: #0b1016; }
+.bk-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.bk-head .sub { color: #6f7c8b; font-size: 10px; }
+.bk-asks .lvl, .bk-bids .lvl { display: flex; align-items: center; height: 16px; font-size: 10px; position: relative; }
+.lvl .p { width: 64px; text-align: right; color: #9fb0c0; z-index: 1; }
+.lvl .q { width: 48px; text-align: right; color: #6f7c8b; z-index: 1; }
+.lvl .bar { position: absolute; right: 48px; height: 11px; border-radius: 2px; opacity: .45; }
+.lvl.ask .bar { background: #f0525b; }
+.lvl.bid .bar { background: #26b57a; }
+.lvl.ask .p { color: #e08a8f; }
+.lvl.bid .p { color: #7fd0a4; }
+.bk-mid { text-align: center; color: #e8d08a; font-size: 12px; padding: 3px 0; border-top: 1px dashed #1d2833; border-bottom: 1px dashed #1d2833; }
+.fx-trade { margin-top: 8px; border-top: 1px solid #1d2833; padding-top: 6px; }
+.tr-row { display: flex; gap: 6px; align-items: center; margin-bottom: 5px; flex-wrap: wrap; }
+.tr-row label { color: #8b98a8; font-size: 11px; }
+.qin { width: 70px; background: #0b1117; border: 1px solid #2a3644; color: #dbe6ef; border-radius: 5px; padding: 2px 5px; font-size: 11px; margin-left: 4px; }
+.btn.mini { padding: 2px 8px; font-size: 11px; }
+.btn.ghost { background: transparent; border: 1px solid #2a3644; color: #9fb0c0; }
+.fx-orders { margin-top: 4px; }
+.fo-row { display: flex; gap: 6px; align-items: center; font-size: 11px; padding: 2px 0; color: #b9c7d4; }
+.fx-msg { font-size: 11px; color: #e8d08a; padding: 4px 0; }
+.fx-note { margin-top: 6px; font-size: 10px; color: #6f7c8b; line-height: 1.5; }

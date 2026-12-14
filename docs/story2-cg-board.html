@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Baker Terminal · 剧情模式 2.0 · CG 槽位看板（Web 资源）</title>
+<style>
+  :root {
+    --bg: #0b0c08; --panel: #14150f; --line: #3a3a32; --accent: #d8a24a; --ink: #cfc7b4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.65 "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 19px; letter-spacing: 0.14em; margin: 0 0 4px; }
+  .sub { color: #7c7a6d; font-size: 13px; margin-bottom: 8px; }
+  .sub code { color: #b9b19a; }
+  .note { color: #7c7a6d; font-size: 12px; border-left: 2px solid var(--line); padding-left: 10px; margin: 0 0 26px; }
+  .act { margin-bottom: 40px; }
+  .act > h2 { font-size: 14px; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
+  .card { border: 1px solid var(--line); background: var(--panel); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: #05060a; overflow: hidden; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #55584c; font-size: 12px; letter-spacing: 0.08em; }
+  .meta { padding: 12px 14px 14px; }
+  .name { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--accent); }
+  .dim { color: #7c7a6d; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  .meta div { font-size: 12.5px; color: #9a978a; }
+  .chips { display: flex; gap: 6px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  .chip { width: 20px; height: 12px; border: 1px solid #00000055; }
+  .tag { font-size: 11.5px; color: #7c7a6d; border: 1px solid var(--line); padding: 1px 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>剧情模式 2.0 · CG 槽位看板（Web 资源）</h1>
+  <div class="sub">15 张 16:9 CG · WebP 1600×900 · quality 80 · 单张 ≤220KB · 合计 ≤3MB · 文件位于 <code>web/assets/story2/cg/</code></div>
+  <div class="note">本页由源看板（<code>assets/cg/index.html</code>）改写：图片 <code>src</code> 由 PNG 文件名改为
+    <code>../web/assets/story2/cg/act{n}-{open|turn|close}.webp</code>，直接双击用 <code>file://</code> 打开即可，无 JS 依赖、不裂图。
+    槽位编号 01/02/03 = 开场 open / 转折 turn / 收束 close；转换与校验脚本：<code>tools/cg-web.py</code>；机读映射：<code>web/assets/story2/cg/manifest.json</code>。</div>
+
+  <section class="act">
+    <h2>第 1 幕 · 3 张 · 色温偏黄褐</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act1-open.webp</div>
+          <img src="../web/assets/story2/cg/act1-open.webp" width="1600" height="900" loading="lazy" alt="旧仓卸货，吊臂与木箱" />
+        </div>
+        <div class="meta">
+          <div class="name">act1-open <span class="dim">← s2_act1_01_a.png</span></div>
+          <div>旧仓卸货，吊臂与木箱 · 远景低机位 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#12140d" title="#12140d"></span><span class="chip" style="background:#3a3a18" title="#3a3a18"></span><span class="tag">#12140d</span><span class="tag">#3a3a18</span></div>
+          <div>道具：木箱 / 吊钩 / 警示条</div>
+          <div>场景：a1-01 · a1-02 · a1-03 · a1-06</div>
+          <div>动态建议：吊臂、尘埃、蒸汽</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act1-turn.webp</div>
+          <img src="../web/assets/story2/cg/act1-turn.webp" width="1600" height="900" loading="lazy" alt="账桌，旧账本与铜印" />
+        </div>
+        <div class="meta">
+          <div class="name">act1-turn <span class="dim">← s2_act1_02_a.png</span></div>
+          <div>账桌，旧账本与铜印 · 中景俯拍 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#1a1a12" title="#1a1a12"></span><span class="chip" style="background:#5a4a20" title="#5a4a20"></span><span class="tag">#1a1a12</span><span class="tag">#5a4a20</span></div>
+          <div>道具：账本 / 铜印 / 台灯</div>
+          <div>场景：a1-04 · a1-05 · a1-07 · a1-08</div>
+          <div>动态建议：翻页、灯丝闪</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act1-close.webp</div>
+          <img src="../web/assets/story2/cg/act1-close.webp" width="1600" height="900" loading="lazy" alt="半落卷帘门外的雨夜" />
+        </div>
+        <div class="meta">
+          <div class="name">act1-close <span class="dim">← s2_act1_03_a.png</span></div>
+          <div>半落卷帘门外的雨夜 · 中景门框 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#0e0f0a" title="#0e0f0a"></span><span class="chip" style="background:#d8a24a" title="#d8a24a"></span><span class="tag">#0e0f0a</span><span class="tag">#d8a24a</span></div>
+          <div>道具：卷帘 / 雨 / 门缝光</div>
+          <div>场景：a1-09 · a1-10</div>
+          <div>动态建议：雨丝、卷帘颤</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="act">
+    <h2>第 2 幕 · 3 张 · 色温偏黄褐</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act2-open.webp</div>
+          <img src="../web/assets/story2/cg/act2-open.webp" width="1600" height="900" loading="lazy" alt="关口闸机与货车列队" />
+        </div>
+        <div class="meta">
+          <div class="name">act2-open <span class="dim">← s2_act2_01_a.png</span></div>
+          <div>关口闸机与货车列队 · 远景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#1a1208" title="#1a1208"></span><span class="chip" style="background:#4a3316" title="#4a3316"></span><span class="tag">#1a1208</span><span class="tag">#4a3316</span></div>
+          <div>道具：闸机 / 探照灯 / 货单</div>
+          <div>场景：a2-01 · a2-02 · a2-03</div>
+          <div>动态建议：雨、警灯旋转</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act2-turn.webp</div>
+          <img src="../web/assets/story2/cg/act2-turn.webp" width="1600" height="900" loading="lazy" alt="关员窗口递出通行单" />
+        </div>
+        <div class="meta">
+          <div class="name">act2-turn <span class="dim">← s2_act2_02_a.png</span></div>
+          <div>关员窗口递出通行单 · 特写 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#2a1c0c" title="#2a1c0c"></span><span class="chip" style="background:#c9a24a" title="#c9a24a"></span><span class="tag">#2a1c0c</span><span class="tag">#c9a24a</span></div>
+          <div>道具：通行单 / 私章 / 铁栏</div>
+          <div>场景：a2-04 · a2-05 · a2-06 · a2-11</div>
+          <div>动态建议：手部、拦杆落</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act2-close.webp</div>
+          <img src="../web/assets/story2/cg/act2-close.webp" width="1600" height="900" loading="lazy" alt="后巷重封的货箱" />
+        </div>
+        <div class="meta">
+          <div class="name">act2-close <span class="dim">← s2_act2_03_a.png</span></div>
+          <div>后巷重封的货箱 · 中景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#12100a" title="#12100a"></span><span class="chip" style="background:#6b4a1c" title="#6b4a1c"></span><span class="tag">#12100a</span><span class="tag">#6b4a1c</span></div>
+          <div>道具：封条 / 记号笔 / 雨棚</div>
+          <div>场景：a2-07 · a2-08 · a2-09 · a2-12</div>
+          <div>动态建议：滴水、封条摆</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="act">
+    <h2>第 3 幕 · 3 张 · 色温偏青黑</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act3-open.webp</div>
+          <img src="../web/assets/story2/cg/act3-open.webp" width="1600" height="900" loading="lazy" alt="熄灯交易厅，点阵残影" />
+        </div>
+        <div class="meta">
+          <div class="name">act3-open <span class="dim">← s2_act3_01_a.png</span></div>
+          <div>熄灯交易厅，点阵残影 · 中景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#0a0e10" title="#0a0e10"></span><span class="chip" style="background:#1c2a30" title="#1c2a30"></span><span class="tag">#0a0e10</span><span class="tag">#1c2a30</span></div>
+          <div>道具：点阵屏 / 喇叭 / 空椅</div>
+          <div>场景：a3-01 · a3-02 · a3-03</div>
+          <div>动态建议：点阵刷新、电闪</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act3-turn.webp</div>
+          <img src="../web/assets/story2/cg/act3-turn.webp" width="1600" height="900" loading="lazy" alt="应急灯下的人影" />
+        </div>
+        <div class="meta">
+          <div class="name">act3-turn <span class="dim">← s2_act3_02_a.png</span></div>
+          <div>应急灯下的人影 · 特写 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#070b0c" title="#070b0c"></span><span class="chip" style="background:#3e6b74" title="#3e6b74"></span><span class="tag">#070b0c</span><span class="tag">#3e6b74</span></div>
+          <div>道具：应急灯 / 手电 / 对讲机</div>
+          <div>场景：a3-04 · a3-05 · a3-06 · a3-07 · a3-13 · a3-14</div>
+          <div>动态建议：灯闪、呼吸雾</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act3-close.webp</div>
+          <img src="../web/assets/story2/cg/act3-close.webp" width="1600" height="900" loading="lazy" alt="静街唯一亮着的报价牌" />
+        </div>
+        <div class="meta">
+          <div class="name">act3-close <span class="dim">← s2_act3_03_a.png</span></div>
+          <div>静街唯一亮着的报价牌 · 远景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#06090a" title="#06090a"></span><span class="chip" style="background:#a8321e" title="#a8321e"></span><span class="tag">#06090a</span><span class="tag">#a8321e</span></div>
+          <div>道具：报价牌 / 雨 / 路桩</div>
+          <div>场景：a3-08 · a3-09 · a3-10</div>
+          <div>动态建议：红字跳价、雨</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="act">
+    <h2>第 4 幕 · 3 张 · 色温偏冷蓝</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act4-open.webp</div>
+          <img src="../web/assets/story2/cg/act4-open.webp" width="1600" height="900" loading="lazy" alt="两城之间的货运隧道" />
+        </div>
+        <div class="meta">
+          <div class="name">act4-open <span class="dim">← s2_act4_01_a.png</span></div>
+          <div>两城之间的货运隧道 · 远景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#0d1016" title="#0d1016"></span><span class="chip" style="background:#2a3446" title="#2a3446"></span><span class="tag">#0d1016</span><span class="tag">#2a3446</span></div>
+          <div>道具：货柜 / 编号牌 / 探照灯</div>
+          <div>场景：a4-01 · a4-02 · a4-03</div>
+          <div>动态建议：车灯扫、雾</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act4-turn.webp</div>
+          <img src="../web/assets/story2/cg/act4-turn.webp" width="1600" height="900" loading="lazy" alt="并排两本账，两色光" />
+        </div>
+        <div class="meta">
+          <div class="name">act4-turn <span class="dim">← s2_act4_02_a.png</span></div>
+          <div>并排两本账，两色光 · 特写 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#10131a" title="#10131a"></span><span class="chip" style="background:#c8b06a" title="#c8b06a"></span><span class="tag">#10131a</span><span class="tag">#c8b06a</span></div>
+          <div>道具：两本账 / 钢笔 / 计算器</div>
+          <div>场景：a4-04 · a4-05 · a4-06 · a4-11</div>
+          <div>动态建议：笔尖、数字跳</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act4-close.webp</div>
+          <img src="../web/assets/story2/cg/act4-close.webp" width="1600" height="900" loading="lazy" alt="雨夜码头推箱上船" />
+        </div>
+        <div class="meta">
+          <div class="name">act4-close <span class="dim">← s2_act4_03_a.png</span></div>
+          <div>雨夜码头推箱上船 · 中景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#0b0e12" title="#0b0e12"></span><span class="chip" style="background:#3d4a5c" title="#3d4a5c"></span><span class="tag">#0b0e12</span><span class="tag">#3d4a5c</span></div>
+          <div>道具：木箱 / 缆绳 / 船灯</div>
+          <div>场景：a4-07 · a4-08 · a4-09 · a4-12</div>
+          <div>动态建议：雨、缆绳、船起伏</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="act">
+    <h2>第 5 幕 · 3 张 · 色温偏暖金</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act5-open.webp</div>
+          <img src="../web/assets/story2/cg/act5-open.webp" width="1600" height="900" loading="lazy" alt="顶层账房，长桌尽头空椅" />
+        </div>
+        <div class="meta">
+          <div class="name">act5-open <span class="dim">← s2_act5_01_a.png</span></div>
+          <div>顶层账房，长桌尽头空椅 · 远景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#0b0b0a" title="#0b0b0a"></span><span class="chip" style="background:#2b2618" title="#2b2618"></span><span class="tag">#0b0b0a</span><span class="tag">#2b2618</span></div>
+          <div>道具：长桌 / 空椅 / 吊灯</div>
+          <div>场景：a5-01 · a5-02 · a5-03</div>
+          <div>动态建议：吊灯摆、烟</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act5-turn.webp</div>
+          <img src="../web/assets/story2/cg/act5-turn.webp" width="1600" height="900" loading="lazy" alt="庄家的手与筹码" />
+        </div>
+        <div class="meta">
+          <div class="name">act5-turn <span class="dim">← s2_act5_02_a.png</span></div>
+          <div>庄家的手与筹码 · 特写 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#0e0d0a" title="#0e0d0a"></span><span class="chip" style="background:#d4b64a" title="#d4b64a"></span><span class="tag">#0e0d0a</span><span class="tag">#d4b64a</span></div>
+          <div>道具：筹码 / 印章 / 袖口</div>
+          <div>场景：a5-04 · a5-05 · a5-06</div>
+          <div>动态建议：手部、筹码落桌</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="frame">
+          <div class="ph">缺图 · act5-close.webp</div>
+          <img src="../web/assets/story2/cg/act5-close.webp" width="1600" height="900" loading="lazy" alt="清晨收盘的空交易厅" />
+        </div>
+        <div class="meta">
+          <div class="name">act5-close <span class="dim">← s2_act5_03_a.png</span></div>
+          <div>清晨收盘的空交易厅 · 远景 · 1600×900 WebP q80</div>
+          <div class="chips"><span class="chip" style="background:#101008" title="#101008"></span><span class="chip" style="background:#8a7a3a" title="#8a7a3a"></span><span class="tag">#101008</span><span class="tag">#8a7a3a</span></div>
+          <div>道具：账单 / 收盘钟 / 晨光</div>
+          <div>场景：a5-07 · a5-08 · a5-09</div>
+          <div>动态建议：尘埃、纸页、钟摆</div>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+<script>
+/* 只做「图坏了就把占位露出来」：src 全部写死在 HTML 里，file:// 打开无跨域限制。 */
+(function () {
+  var imgs = document.images;
+  for (var i = 0; i < imgs.length; i++) {
+    (function (img) {
+      img.onload = function () {
+        var ph = img.previousElementSibling;
+        if (ph && ph.className === 'ph') ph.style.display = 'none';
+      };
+      img.onerror = function () {
+        img.style.display = 'none';
+        var ph = img.previousElementSibling;
+        if (ph && ph.className === 'ph') ph.style.color = '#8a5a4a';
+      };
+      if (img.complete && img.naturalWidth > 0) img.onload();
+    })(imgs[i]);
+  }
+})();
+</script>
+</body>
+</html>

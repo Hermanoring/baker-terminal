@@ -1,0 +1,342 @@
+/* Baker Terminal v2 — 终端风暗色界面 */
+:root {
+  --bg: #080b10;
+  --panel: #0e131a;
+  --panel2: #131a24;
+  --line: #1c2532;
+  --line2: #263243;
+  --txt: #c8d6e8;
+  --dim: #6b7d94;
+  --accent: #6ee7ff;
+  --gold: #f5b842;
+  --up: #ff6b6b;
+  --down: #4ade80;
+  --warn: #f5b842;
+  --bad: #ff5c5c;
+  --ok: #4ade80;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--txt);
+  font: 13px/1.55 Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+button, input, select { font-family: inherit; font-size: 12px; color: var(--txt); }
+button { cursor: pointer; }
+.mono { font-variant-numeric: tabular-nums; }
+.dim { color: var(--dim); }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--dim); }
+.hide { display: none !important; }
+.small { font-size: 11px; }
+
+/* ── 顶栏 ── */
+#top {
+  flex: 0 0 54px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 18px;
+  background: linear-gradient(180deg, #101720, #0b1017);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { color: var(--accent); font-size: 20px; text-shadow: 0 0 12px rgba(110, 231, 255, .6); }
+.brand b { display: block; letter-spacing: 2px; font-size: 13px; }
+.brand .sub {
+  display: inline-block; margin-top: 1px; font-size: 10px; padding: 1px 6px;
+  border: 1px solid var(--line2); border-radius: 3px; color: var(--dim);
+}
+.brand .sub.solo { color: var(--gold); border-color: rgba(245, 184, 66, .4); }
+.brand .sub.multi { color: var(--accent); border-color: rgba(110, 231, 255, .4); }
+.stats { display: flex; gap: 22px; margin-left: auto; }
+.st { display: flex; flex-direction: column; gap: 1px; }
+.st label { font-size: 10px; color: var(--dim); letter-spacing: 1px; }
+.st b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.st b i { font-size: 10px; color: var(--dim); font-style: normal; }
+.st b em { font-size: 10px; font-style: normal; margin-left: 5px; }
+.back { font-size: 11px; color: var(--dim); text-decoration: none; border: 1px solid var(--line2); padding: 4px 9px; border-radius: 4px; }
+.back:hover { color: var(--accent); border-color: var(--accent); }
+.sus-ok b, .sus-ok { color: var(--ok); }
+.sus-warn b, .sus-warn { color: var(--warn); }
+.sus-bad b, .sus-bad { color: #ff8a4c; }
+.sus-dead b, .sus-dead { color: var(--bad); }
+
+/* ── 主体三栏 ── */
+main {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 400px minmax(420px, 1fr) 360px;
+  gap: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.col { background: var(--panel); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.tabs { flex: 0 0 auto; display: flex; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.tabs button {
+  flex: 1; padding: 9px 0; background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--dim); letter-spacing: 1px;
+}
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); background: rgba(110, 231, 255, .04); }
+.pane { flex: 1 1 auto; overflow-y: auto; padding: 12px; }
+.pane::-webkit-scrollbar { width: 8px; }
+.pane::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+
+/* ── 行情 ── */
+.chart-wrap { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px 4px; margin-bottom: 8px; }
+.ctitle { font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+.ctitle b { color: var(--txt); }
+#cv-price { width: 100%; height: 140px; display: block; }
+.chart-wrap.small #cv-eq { width: 100%; height: 74px; display: block; }
+.qtable { width: 100%; border-collapse: collapse; font-size: 11.5px; background: var(--panel2); border: 1px solid var(--line); }
+.qtable th { text-align: left; padding: 6px 7px; color: var(--dim); font-weight: normal; border-bottom: 1px solid var(--line); font-size: 10px; letter-spacing: 1px; }
+.qtable td { padding: 5px 7px; border-bottom: 1px solid rgba(255, 255, 255, .03); white-space: nowrap; }
+.qtable td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.qtable tr { cursor: pointer; }
+.qtable tbody tr:hover { background: rgba(110, 231, 255, .05); }
+.qtable tr.sel { background: rgba(110, 231, 255, .09); box-shadow: inset 2px 0 0 var(--accent); }
+.qtable td.fut { color: var(--accent); }
+.held { font-size: 9px; padding: 0 4px; border-radius: 2px; background: rgba(245, 184, 66, .18); color: var(--gold); margin-left: 4px; }
+
+/* ── 交易台 ── */
+.ticket { margin-top: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 10px; }
+.trow { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.trow label { flex: 0 0 44px; color: var(--dim); font-size: 11px; }
+select, input[type="number"], input[type="text"], #ar-q {
+  background: #0a0f15; border: 1px solid var(--line2); border-radius: 4px;
+  padding: 5px 8px; outline: none; min-width: 0;
+}
+select:focus, input:focus { border-color: var(--accent); }
+input[type="number"] { width: 80px; }
+#sel-contract { flex: 1; }
+.trow.btns { gap: 8px; margin-bottom: 0; }
+.buy, .sell {
+  flex: 1; padding: 9px 0; border-radius: 4px; border: 1px solid; font-weight: bold; letter-spacing: 1px;
+}
+.buy { background: rgba(255, 107, 107, .12); border-color: rgba(255, 107, 107, .5); color: var(--up); }
+.buy:hover { background: rgba(255, 107, 107, .22); }
+.sell { background: rgba(74, 222, 128, .1); border-color: rgba(74, 222, 128, .45); color: var(--down); }
+.sell:hover { background: rgba(74, 222, 128, .2); }
+
+/* ── 情报卡 ── */
+.sechead {
+  font-size: 10.5px; letter-spacing: 1.5px; color: var(--dim);
+  margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--line2);
+}
+.sechead:first-child { margin-top: 0; }
+.sechead.warn { color: var(--warn); border-bottom-color: rgba(245, 184, 66, .35); }
+.news { background: var(--panel2); border: 1px solid var(--line); border-left: 2px solid var(--line2); border-radius: 4px; padding: 9px 10px; margin-bottom: 8px; }
+.news.istip { border-left-color: var(--warn); background: rgba(245, 184, 66, .05); }
+.nhead { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin-bottom: 3px; }
+.nhead b { font-size: 12.5px; color: #e6eef9; font-weight: 600; }
+.nid { font-size: 10px; color: var(--dim); }
+.badge { font-size: 9.5px; padding: 0 5px; border-radius: 2px; border: 1px solid; white-space: nowrap; }
+.badge.pending { color: var(--accent); border-color: rgba(110, 231, 255, .35); }
+.badge.done { color: var(--ok); border-color: rgba(74, 222, 128, .35); }
+.badge.fake { color: var(--dim); border-color: var(--line2); }
+.badge.tip { color: var(--warn); border-color: rgba(245, 184, 66, .4); }
+.nbody { color: #93a4ba; font-size: 11.5px; margin: 3px 0 6px; }
+.nmeta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10px; color: var(--dim); }
+.nmeta .t { color: var(--accent); }
+.verdict { margin-top: 6px; font-size: 10.5px; padding: 3px 7px; border-radius: 3px; background: rgba(110, 231, 255, .08); color: var(--accent); }
+.nact { margin-top: 7px; display: flex; gap: 6px; }
+.mini {
+  background: #101821; border: 1px solid var(--line2); color: var(--txt);
+  padding: 3px 8px; border-radius: 3px; font-size: 10.5px;
+}
+.mini:hover { border-color: var(--accent); color: var(--accent); }
+.mini.ghost { color: var(--dim); }
+.mini.ghost:hover { color: var(--txt); }
+
+/* ── 卡片 / 预测 ── */
+.card { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 10px; margin-bottom: 10px; }
+.cardhead { font-size: 11px; color: var(--dim); letter-spacing: 1px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.row label { flex: 0 0 62px; color: var(--dim); font-size: 11px; }
+.row select { flex: 1; }
+.seg { background: #0a0f15; border: 1px solid var(--line2); color: var(--dim); padding: 5px 14px; border-radius: 3px; }
+.seg.on { border-color: var(--up); color: var(--up); background: rgba(255, 107, 107, .1); }
+.seg[data-dir="-1"].on { border-color: var(--down); color: var(--down); background: rgba(74, 222, 128, .1); }
+.wide { width: 100%; padding: 8px; background: #101821; border: 1px solid var(--line2); border-radius: 4px; letter-spacing: 1px; }
+.wide:hover { border-color: var(--accent); color: var(--accent); }
+.wide.danger { border-color: rgba(245, 184, 66, .35); color: var(--gold); margin-bottom: 8px; }
+.wide.danger:hover { background: rgba(245, 184, 66, .1); }
+.hintline { font-size: 10px; color: var(--dim); margin-top: 6px; line-height: 1.5; }
+.kv { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; font-size: 11.5px; }
+.kv span { color: var(--dim); }
+.empty { color: var(--dim); font-size: 11px; padding: 10px 0; text-align: center; }
+.frow { display: flex; gap: 10px; align-items: center; padding: 5px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 5px; font-size: 11px; }
+.frow .mono { font-size: 10px; color: var(--dim); }
+
+/* ── 档案 ── */
+.arhead { display: flex; gap: 8px; margin-bottom: 10px; }
+#ar-q { flex: 1; }
+.arow { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; border-left: 2px solid var(--line2); background: var(--panel2); margin-bottom: 5px; border-radius: 3px; }
+.arow .tt { font-size: 10px; color: var(--dim); flex: 0 0 32px; }
+.arow .kk { font-size: 9.5px; padding: 0 4px; border-radius: 2px; background: rgba(110, 231, 255, .1); color: var(--accent); flex: 0 0 auto; }
+.arow.trade { border-left-color: var(--up); }
+.arow.audit { border-left-color: var(--bad); }
+.arow.forecast { border-left-color: var(--gold); }
+.arow .atext b { font-size: 11.5px; font-weight: 500; }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.tag { font-size: 9px; color: var(--dim); background: rgba(255, 255, 255, .04); padding: 0 4px; border-radius: 2px; font-style: normal; }
+
+/* ── 持仓 ── */
+.qtable.small td, .qtable.small th { padding: 4px 6px; font-size: 10.5px; }
+.crow { display: flex; gap: 10px; font-size: 11px; padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .03); }
+.crow .mono { font-size: 10px; color: var(--dim); }
+
+/* ── 风控 ── */
+.track { position: relative; height: 8px; background: #0a0f15; border-radius: 4px; overflow: visible; margin: 4px 0 10px; }
+.track i { display: block; height: 100%; border-radius: 4px; background: var(--ok); transition: width .3s; }
+.track i.sus-warn { background: var(--warn); }
+.track i.sus-bad { background: #ff8a4c; }
+.track i.sus-dead { background: var(--bad); }
+.track.big { height: 10px; }
+.track.big i { background: var(--ok); }
+.track.big i.sus-warn { background: var(--warn); }
+.track.big i.sus-bad { background: #ff8a4c; }
+.track.big i.sus-dead { background: var(--bad); }
+.mk { position: absolute; top: -3px; width: 1px; height: 16px; background: rgba(255, 255, 255, .22); }
+.scale { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); margin-bottom: 10px; }
+.bar { display: flex; align-items: center; gap: 8px; font-size: 10.5px; margin-bottom: 5px; }
+.bar span { flex: 0 0 62px; color: var(--dim); }
+.bar .track { flex: 1; margin: 0; height: 5px; }
+.bar b { flex: 0 0 34px; text-align: right; font-weight: normal; color: var(--warn); }
+.warnbox { font-size: 10.5px; color: var(--warn); background: rgba(245, 184, 66, .1); border: 1px solid rgba(245, 184, 66, .3); border-radius: 4px; padding: 7px 9px; margin-top: 8px; }
+.scheme {
+  display: block; width: 100%; text-align: left; background: #0a0f15; border: 1px solid var(--line2);
+  border-radius: 4px; padding: 7px 9px; margin-bottom: 6px; color: var(--txt);
+}
+.scheme b { display: block; font-size: 11.5px; font-weight: 600; }
+.scheme span { display: block; font-size: 10px; color: var(--dim); margin-top: 1px; }
+.scheme.on { border-color: var(--accent); background: rgba(110, 231, 255, .07); }
+.scheme.on b { color: var(--accent); }
+
+/* ── 日志 ── */
+.lrow { font-size: 11px; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .03); display: flex; gap: 8px; }
+.lrow .mono { flex: 0 0 26px; font-size: 10px; }
+
+/* ── 底栏 ── */
+#bottom {
+  flex: 0 0 52px; display: flex; align-items: center; gap: 16px; padding: 0 18px;
+  background: linear-gradient(0deg, #0e141c, #0b1017); border-top: 1px solid var(--line);
+}
+#btn-next {
+  padding: 9px 26px; background: rgba(110, 231, 255, .1); border: 1px solid rgba(110, 231, 255, .45);
+  color: var(--accent); border-radius: 4px; letter-spacing: 2px; font-weight: bold;
+}
+#btn-next:hover { background: rgba(110, 231, 255, .2); box-shadow: 0 0 16px rgba(110, 231, 255, .18); }
+#hint { font-size: 11px; color: var(--dim); }
+
+/* ── Toast / Modal ── */
+.toast {
+  position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
+  background: #16202c; border: 1px solid var(--line2); color: var(--txt);
+  padding: 8px 16px; border-radius: 4px; font-size: 12px; z-index: 90;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5); transition: opacity .4s;
+}
+.toast.ok { border-color: rgba(74, 222, 128, .5); color: var(--ok); }
+.toast.bad { border-color: rgba(255, 92, 92, .5); color: var(--bad); }
+.toast.fade { opacity: 0; }
+#modal {
+  position: fixed; inset: 0; background: rgba(4, 7, 11, .82); display: flex;
+  align-items: center; justify-content: center; z-index: 100;
+}
+.mbox {
+  width: 380px; background: var(--panel2); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 26px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .7);
+}
+.mbox h2 { margin: 4px 0 16px; font-size: 15px; letter-spacing: 3px; color: var(--dim); font-weight: normal; }
+.mgrade { font-size: 52px; font-weight: bold; line-height: 1; margin-bottom: 4px; }
+.g-S { color: var(--gold); text-shadow: 0 0 24px rgba(245, 184, 66, .5); }
+.g-A { color: var(--accent); text-shadow: 0 0 24px rgba(110, 231, 255, .4); }
+.g-B { color: var(--ok); }
+.g-C { color: var(--dim); }
+.g-D { color: var(--bad); }
+.mbtns { display: flex; gap: 10px; margin-top: 18px; }
+.mbtns button, .mbtn {
+  flex: 1; padding: 9px; border-radius: 4px; border: 1px solid var(--line2);
+  background: #0a0f15; color: var(--txt); text-decoration: none; text-align: center;
+}
+.mbtns button:hover, .mbtn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── 响应式 ── */
+@media (max-width: 1320px) {
+  body { overflow: auto; }
+  main { grid-template-columns: 1fr; overflow: visible; }
+  .col { height: auto; max-height: none; overflow: visible; }
+  .pane { overflow: visible; max-height: none; }
+  .stats { gap: 12px; }
+  #top { flex-wrap: wrap; height: auto; padding: 8px 14px; gap: 10px; }
+}
+
+/* ============================================================================
+ * v19.18 · 价格读数去闪动（style.css 段）
+ * ----------------------------------------------------------------------------
+ * 旧版 `.tbx-board__n.tbx-flash` 是「整串数字闪一次亮黄」的刷新式跳动，被
+ * 2s 轮询 + 每次重渲染 + MutationObserver 三重触发，价格没变也会闪。v19.18
+ * 起把它整体失效：读数只跟「值真的变了」走，动的是数值插值与方向色（见下）。
+ *
+ * 分工（两个文件各管一件事，避免同文件冲突）：
+ *   · 本段（style.css，所有页面都引）＝ 旧闪动失效 + 读数基础钩子 + 方向色静态兜底；
+ *   · fx-price.css（只 app.html 引，由壳层代插 <link>）＝ 200ms 方向色带与
+ *     160ms 下划线脉冲的 @keyframes 细则。
+ * 没引 fx-price.css 的页面（index.html / story.html）照样不闪，方向色退化为
+ * 240ms 静态色 —— 语义不变，只是没有渐隐。
+ *
+ * DOM 契约（与 fx-price.js 一一对应，CDP 可断言）：
+ *   .pxd-target 常驻；.pxd-up / .pxd-down / .pxd-tick 仅值变化时短暂出现。
+ * ========================================================================== */
+
+/* 1) 旧闪动整体失效（保留选择器只为兜住残留 DOM 与旧页面） */
+.tbx-flash,
+.tbx-board__n.tbx-flash,
+.tbx-rate.tbx-flash {
+  animation: none !important;
+}
+
+/* 2) 读数基础钩子：等宽数字（插值中列不被顶动）+ 给 ::after 一个定位父级 */
+.pxd-target {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3) 方向色：涨红 / 跌绿，只改 color，不碰背景。
+      常态下**故意不在这里写 color** —— fx-price.css 的 @keyframes 用「0%/70%
+      关键帧 + 隐式 100% = 元素自身色」把颜色自己褪回中性色；这里若也写死 color，
+      隐式 100% 就会取到红/绿，200ms 结束时反而硬切一下（那也是一种闪）。
+      静态色只给「动画被关掉」的降级场景，见第 5 条。 */
+
+/* 4) 下划线脉冲的静态兜底：没有 fx-price.css 时就是一条不出现的线
+      （fx-price.css 里同名 ::after 会接管动画） */
+.pxd-target::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 5) 减少动态 / 动效冻结：不留过渡，方向色原地呈现（JS 同时改为直接跳变） */
+@media (prefers-reduced-motion: reduce) {
+  .tbx-flash { animation: none !important; }
+  .pxd-target.pxd-tick::after { opacity: 0; }
+  .pxd-target.pxd-up   { color: var(--tbx-red, var(--up, #e04a2a)); }
+  .pxd-target.pxd-down { color: var(--tbx-green, var(--down, #7fc25a)); }
+}
+body.tbx-motion-off .pxd-target.pxd-tick::after { opacity: 0; }
+body.tbx-motion-off .pxd-target.pxd-up   { color: var(--tbx-red, var(--up, #e04a2a)); }
+body.tbx-motion-off .pxd-target.pxd-down { color: var(--tbx-green, var(--down, #7fc25a)); }

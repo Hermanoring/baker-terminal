@@ -1,0 +1,74 @@
+{
+  "name": "baker-terminal",
+  "productName": "BakerTerminal",
+  "version": "19.19.0",
+  "description": "BAKER TERMINAL - Terra / Talos-II joint trading terminal",
+  "main": "main.js",
+  "author": "Baker",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "electron-builder",
+      "esbuild"
+    ]
+  },
+  "build": {
+    "appId": "io.baker.terminal",
+    "productName": "BakerTerminal",
+    "copyright": "Baker Terminal",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "build/icon.ico"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "BakerTerminal-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BAKER TERMINAL",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "BakerTerminal-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "BakerTerminal-Portable-${version}.${ext}"
+    }
+  }
+}

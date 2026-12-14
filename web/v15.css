@@ -1,0 +1,54 @@
+/* v15 · 金融深化：期权 / 指数 / 回购 / ETF */
+.v15-wrap { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 10px; }
+
+.v15-tip { color: var(--dim); font-size: 11px; line-height: 1.75; margin: 6px 0 8px; }
+.v15-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.v15-row .dim { font-size: 11px; }
+
+.v15-b {
+  background: #101a22; border: 1px solid #1d3340; color: #b9cdd6;
+  font-size: 11px; padding: 3px 8px; border-radius: 3px; cursor: pointer;
+  font-family: inherit; margin-left: 4px;
+}
+.v15-b:hover { border-color: var(--acc); color: var(--acc); }
+.v15-b.buy { border-color: #3c2a2a; color: #e0605f; }
+.v15-b.sell { border-color: #223c33; color: #4fbf8b; }
+.v15-b.buy:hover { border-color: #e0605f; }
+.v15-b.sell:hover { border-color: #4fbf8b; }
+
+.v15-tbl { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+.v15-tbl th {
+  text-align: left; color: var(--dim); font-weight: 400;
+  border-bottom: 1px solid #14232c; padding: 5px 4px;
+}
+.v15-tbl td { padding: 4px; border-bottom: 1px solid #0d1720; }
+.v15-tbl tr:hover td { background: #0a1219; }
+.v15-tbl .mono { font-family: Consolas, "SF Mono", Menlo, monospace; }
+.v15-tr td:first-child { color: var(--acc); }
+
+#pane-market .card { margin: 0; }
+#pane-market .cardhead { font-size: 12px; }
+
+.v15-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 4px; }
+.v15-num {
+  background: #0a1219; border: 1px solid #14232c; border-radius: 4px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.v15-num span { color: var(--dim); font-size: 10.5px; }
+.v15-num b { font-family: Consolas, monospace; font-size: 15px; color: #d8e8ee; }
+
+.v15-spark {
+  display: flex; align-items: flex-end; gap: 2px; height: 44px;
+  padding: 4px 0; border-bottom: 1px solid #14232c; margin-bottom: 4px;
+}
+.v15-spark i { flex: 1; display: block; min-width: 2px; opacity: .75; }
+
+@media (max-width: 820px) {
+  .v15-wrap { padding: 8px; }
+  .v15-grid3 { grid-template-columns: 1fr; }
+  .v15-tbl { font-size: 10.5px; }
+  .v15-b { padding: 4px 7px; }
+}
+
+.v15-tbl td, .v15-tbl th { padding: 3px 4px; }
+#pane-market .v15-tbl td:nth-child(3), #pane-market .v15-tbl td:nth-child(4) { white-space: nowrap; }

@@ -1,0 +1,55 @@
+/* v5.css — 复杂模式：宏观 / 传导链 / 账本 / 套利 / 大宗 */
+.macrogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px}
+.mg{background:#0e141b;border:1px solid #1b2530;border-radius:4px;padding:7px 8px}
+.mg label{display:block;font-size:10px;color:#5f7079;letter-spacing:.5px;margin-bottom:2px}
+.mg b{font-size:14px;font-variant-numeric:tabular-nums;color:#dfe9ec;font-weight:600}
+
+.chain{padding:6px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.cnode{display:flex;justify-content:space-between;align-items:baseline;background:#0c1219;border-left:3px solid #c8a94b;border-radius:0 3px 3px 0;padding:5px 9px;font-size:11px}
+.cnode span{color:#7b8b93}
+.cnode b{font-variant-numeric:tabular-nums;color:#d8e2e6;font-weight:600}
+.cedge{font-size:10px;color:#4f5f68;padding-left:16px;letter-spacing:.3px}
+
+.sectorlist{padding:6px 10px 12px}
+.secrow{display:flex;align-items:center;gap:8px;font-size:11px;padding:2.5px 0}
+.secrow span{width:62px;color:#8c9aa1;flex:none}
+.secrow .bar{flex:1 1 auto;height:6px;background:#141b22;border-radius:3px;overflow:hidden;display:block;min-width:40px}
+.secrow .bar b{display:block;height:100%;background:linear-gradient(90deg,#2f6b64,#5ab0a0)}
+.secrow em{width:26px;text-align:right;font-style:normal;color:#9fb0b8;flex:none}
+
+.secttl{font-size:10.5px;color:#6f8189;letter-spacing:1.2px;padding:10px 10px 5px;border-bottom:1px solid #141b22}
+
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:4.5px 10px;font-size:11.5px;border-bottom:1px dashed #131a21}
+.kv span{color:#7e8d95}
+.kv b{font-variant-numeric:tabular-nums;font-weight:600}
+.kv.total{background:#101820;border-top:1px solid #223040;border-bottom:0;font-weight:600;padding:7px 10px}
+.kv.total b{font-size:13.5px}
+.kv b.small{font-size:10px;color:#5f7079}
+
+.empty{padding:16px 10px;color:#5a6a72;font-size:11px;text-align:center}
+
+button.mini.wide,button.wide{width:100%}
+button.mini.wide{margin:8px 0;width:100%}
+
+.qtable.small td,.qtable.small th{padding:3px 6px;font-size:10.5px}
+.small{font-size:10.5px}
+
+.st.sus-warn b{color:#e0b74b}
+.st.sus-bad b{color:#e0603f}
+.st.sus-dead b{color:#ff4b4b}
+
+.mktabs button[data-m="arb"]{border-right:1px solid #1b2530}
+
+.finrow{display:flex;gap:6px;align-items:center;padding:8px 10px}
+.finrow select{flex:1 1 auto;min-width:0;background:#0b1117;color:#c8d6e8;border:1px solid #1b2530;border-radius:4px;padding:4px 6px;font:inherit;font-size:11px}
+.finrow input{width:54px;background:#0b1117;color:#c8d6e8;border:1px solid #1b2530;border-radius:4px;padding:4px 4px;font:inherit;font-size:11px;text-align:center}
+.finrow button{flex:none}
+
+/* ── v7 实时推进控制条 ── */
+#rtbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rtbtn{background:#151b21;border:1px solid #27313a;color:#c6d2d6;border-radius:4px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+.rtbtn:hover{border-color:#3a4750}
+.rtbtn.on{background:#1d3a33;border-color:#2e6b5c;color:#8ef0cf}
+.rtbtn.warn{background:#3a2a16;border-color:#6b4a20;color:#ffca7a}
+.rtclock{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#7e8d95;margin-left:8px;letter-spacing:.5px}
+.labmark{display:inline-block;font-size:10px;padding:1px 5px;border-radius:3px;background:#2a1f3d;color:#b79cff;margin-left:6px;border:1px solid #3d2c5a}

@@ -1,0 +1,223 @@
+/* ============================================================================
+ * Baker Terminal · 剧情模式 2.0 · UI 视效
+ * ----------------------------------------------------------------------------
+ * 规格来源：story2-art-guide.md §四「UI 视效清单」
+ *   打字机光标  方块光标步进闪烁，每字 16ms        0.85s/轮
+ *   幕间黑卡    三行独白逐行上浮淡入，每行 600ms   总 2.6s
+ *   确认弹窗    遮罩淡入 + 卡片上浮 6px              180ms
+ *   失败 toast  顶部红色横条滑入后淡出，进入 180ms   总 2.4s
+ *   结局账单    账单行逐条落下，年鉴行随后，每行 80ms
+ *
+ * 约束：不改 UI 布局、字号、栅格；不覆盖 --accent / --panel / --line 等变量，
+ *      只读取它们。所有动画只用 transform / opacity，避免触发重排。
+ * ========================================================================== */
+
+:root {
+  /* 动效时长（与 §四 清单一一对应，改这里即可整体调速） */
+  --s2-cursor-cycle: 850ms;   /* 打字机光标 0.85s/轮 */
+  --s2-type-step: 16ms;       /* 打字机光标 每字 16ms */
+  --s2-card-line: 600ms;      /* 幕间黑卡 每行 600ms */
+  --s2-card-total: 2600ms;    /* 幕间黑卡 总 2.6s */
+  --s2-card-stagger: 1000ms;  /* 幕间黑卡 行间隔：0 / 1000 / 2000，末行满 2600ms */
+  --s2-dialog: 180ms;         /* 确认弹窗 180ms */
+  --s2-toast-in: 180ms;       /* 失败 toast 进入 180ms */
+  --s2-toast-total: 2400ms;   /* 失败 toast 总 2.4s */
+  --s2-bill-row: 80ms;        /* 结局账单 每行 80ms */
+  --s2-bill-drop: 220ms;      /* 结局账单 单行落下时长（错峰 80ms） */
+}
+
+/* ---------------------------------------------------------------- 打字机光标 */
+
+.s2-typewriter {
+  white-space: pre-wrap;
+}
+
+.s2-typewriter__cursor {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.02em;
+  margin-left: 0.06em;
+  vertical-align: -0.16em;
+  background: var(--accent, #d8a24a);
+  animation: s2-cursor-blink var(--s2-cursor-cycle) steps(2, jump-none) infinite;
+}
+
+@keyframes s2-cursor-blink {
+  0%   { opacity: 1; }
+  50%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ 幕间黑卡 */
+
+.s2-interlude {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5%;
+  background: #000;
+  pointer-events: auto;
+  animation: s2-card-out 200ms linear forwards;
+  animation-delay: calc(var(--s2-card-total) - 200ms);
+}
+
+.s2-interlude__lines {
+  width: min(720px, 100%);
+}
+
+.s2-interlude__line {
+  margin: 0 0 0.75em;
+  color: #d8d2c4;
+  font: inherit;
+  font-size: inherit;
+  letter-spacing: 0.04em;
+  line-height: 1.75;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: s2-line-in var(--s2-card-line) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.s2-interlude__line:nth-child(1) { animation-delay: 0ms; }
+.s2-interlude__line:nth-child(2) { animation-delay: var(--s2-card-stagger); }
+.s2-interlude__line:nth-child(3) { animation-delay: calc(var(--s2-card-stagger) * 2); }
+
+@keyframes s2-line-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes s2-card-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ 确认弹窗 */
+
+.s2-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5%;
+  background: rgba(6, 7, 6, 0.72);
+  backdrop-filter: blur(2px);
+  animation: s2-fade-in var(--s2-dialog) ease-out both;
+}
+
+.s2-dialog__card {
+  width: min(420px, 100%);
+  padding: 20px 22px;
+  border: 1px solid var(--line, #3a3a32);
+  border-left: 3px solid var(--accent, #d8a24a);
+  background: var(--panel, #14150f);
+  color: inherit;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  animation: s2-card-rise var(--s2-dialog) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.s2-dialog__title {
+  margin: 0 0 8px;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.s2-dialog__body {
+  margin: 0 0 16px;
+  color: #a8a394;
+  line-height: 1.7;
+}
+
+.s2-dialog__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ----------------------------------------------------------------- 失败 toast */
+
+.s2-toast {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 97;
+  padding: 10px 5%;
+  background: #7d1f16;
+  color: #f3e6d8;
+  border-bottom: 1px solid #b8402c;
+  letter-spacing: 0.08em;
+  animation: s2-toast-run var(--s2-toast-total) linear forwards;
+}
+
+@keyframes s2-toast-run {
+  0%    { opacity: 0; transform: translateY(-100%); }
+  7.5%  { opacity: 1; transform: translateY(0); }      /* 180ms 完成滑入 */
+  91.6% { opacity: 1; transform: translateY(0); }
+  100%  { opacity: 0; transform: translateY(0); }      /* 收尾淡出，总时长 2.4s */
+}
+
+/* ------------------------------------------------------------------ 结局账单 */
+
+.s2-bill {
+  width: 100%;
+}
+
+.s2-bill__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line, #3a3a32);
+  color: #cfc7b4;
+  opacity: 0;
+  transform: translateY(-12px);
+  animation: s2-bill-drop var(--s2-bill-drop) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.s2-bill__row--year {
+  margin-top: 10px;
+  border-bottom: 0;
+  border-top: 1px solid var(--line, #3a3a32);
+  color: var(--accent, #d8a24a);
+  letter-spacing: 0.12em;
+}
+
+@keyframes s2-bill-drop {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes s2-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes s2-card-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------- 无障碍降级 */
+
+@media (prefers-reduced-motion: reduce) {
+  .s2-interlude,
+  .s2-dialog,
+  .s2-toast,
+  .s2-bill__row,
+  .s2-typewriter__cursor {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .s2-interlude__line,
+  .s2-bill__row {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,39 @@
+/* Baker Terminal v18.2 — 实验版：难度选择器 / 实时浮动控件 */
+.diffbadge{border:1px solid #3a4a5c;border-radius:4px;padding:0 6px;margin-left:6px;font-size:11px;white-space:nowrap}
+.d182chip{position:fixed;right:14px;bottom:70px;z-index:960;background:#0d1420;color:#cfe3ff;border:1px solid #3a4a5c;border-radius:18px;padding:6px 12px;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.d182chip:hover{background:#14202e}
+.d182mask{position:fixed;inset:0;z-index:2000;background:rgba(3,6,10,.82);backdrop-filter:blur(3px);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px}
+.d182box{width:min(1060px,100%);background:#0b1119;border:1px solid #22303f;border-radius:14px;padding:18px 18px 12px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.d182-top h2{margin:0 0 6px;font-size:18px;letter-spacing:.5px;color:#e7f0fb}
+.d182-top p{margin:0 0 14px;color:#8ea3b8;font-size:12.5px;line-height:1.6}
+.d182grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:980px){.d182grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.d182grid{grid-template-columns:1fr}.d182mask{padding:10px 8px}.d182box{padding:14px 12px}}
+.d182card{border:1px solid #24333f;border-top:3px solid var(--dc,#3a4a5c);border-radius:10px;padding:12px 12px 10px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.10));display:flex;flex-direction:column;gap:8px}
+.d182card.on{outline:1px solid var(--dc,#3a4a5c);box-shadow:0 0 0 3px rgba(110,231,183,.08)}
+.d182-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.d182-h b{font-size:14px;color:#e7f0fb}
+.d182-ico{color:var(--dc,#93c5fd);font-size:14px}
+.d182-tag{font-size:10.5px;color:#8ea3b8;border:1px solid #263441;border-radius:10px;padding:1px 7px}
+.d182-blurb{margin:0;font-size:11.5px;line-height:1.55;color:#a9bccd}
+.d182-ul{margin:0;padding-left:16px;font-size:11px;line-height:1.6;color:#8ea3b8}
+.d182-warn{font-size:10.5px;line-height:1.5;color:#f0b27a;background:rgba(240,178,122,.06);border-left:2px solid rgba(240,178,122,.4);padding:5px 7px;border-radius:3px}
+.d182-go{margin-top:auto;height:30px;border:1px solid var(--dc,#3a4a5c);background:transparent;color:var(--dc,#cfe3ff);border-radius:6px;font-size:12px;cursor:pointer}
+.d182-go:hover{background:rgba(255,255,255,.05)}
+.d182-foot{margin-top:12px;padding-top:10px;border-top:1px solid #1b2836;color:#7c90a5;font-size:11px;line-height:1.6}
+.d182-back{margin-top:8px;background:none;border:none;color:#5f7d97;font-size:11px;cursor:pointer;text-decoration:underline}
+.d182toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:2100;background:#10202e;border:1px solid #2a4a5f;color:#cfe3ff;border-radius:8px;padding:8px 14px;font-size:12px;transition:opacity .3s;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.d182toast.bad{border-color:#7a3a3a;color:#ffb4b4}
+.d182toast.out{opacity:0}
+.rtlk{opacity:.9;cursor:default}
+.d182locknote{font-size:10.5px;color:#fcd34d;margin-left:2px}
+/* 移动端：实时浮动条原本被 v17.css 隐藏，v18.2 重新放出来（实验版核心控制） */
+@media(max-width:900px){
+  #bottom{height:auto!important;flex-wrap:wrap!important;padding:6px 10px!important;gap:6px!important}
+  #rtbar{display:flex!important;order:3;width:100%;justify-content:center;gap:6px;flex-wrap:wrap}
+  #rtbar .rtbtn{height:30px;padding:0 10px;font-size:12px}
+  #rtbar .rtclock{font-size:10.5px;color:#8ea3b8}
+  #btn-next{height:38px!important;min-height:38px!important;flex:1 1 40%!important}
+  body{padding-bottom:112px!important}
+  .d182chip{bottom:118px;right:10px}
+}

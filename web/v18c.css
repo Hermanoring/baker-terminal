@@ -1,0 +1,12 @@
+/* BAKER TERMINAL · v18.4 运营补全样式（v18c.css，叠在 v18b.css 之上） */
+.o18card.dim { opacity: .55; }
+.o18body select { font: inherit; font-size: 10.5px; background: #121a23; color: #dfe8f2;
+  border: 1px solid rgba(140,165,190,.24); border-radius: 3px; padding: 1px 4px; max-width: 120px; }
+.o18body td .o18btn + .o18btn { margin-left: 4px; }
+.o18tag + .o18tag { margin-left: 2px; }
+.o18filter select { font: inherit; font-size: 10.5px; background: #121a23; color: #dfe8f2;
+  border: 1px solid rgba(140,165,190,.24); border-radius: 3px; padding: 1px 4px; }
+@media (max-width: 480px) {
+  .o18subnav { gap: 3px; }
+  .o18tab { padding: 3px 7px; font-size: 10.5px; }
+}

@@ -1,0 +1,488 @@
+/* Baker Terminal · 剧情模式 2.0 · 演出与插画位
+ * 只放插画位、打字机、幕间过场、确认弹窗、失败提示、结局年鉴等"演出"层。
+ * 主样式仍在 story2.css；本文件不覆写 --accent/--panel/--line。
+ * 插画：真 CG 两层（.s2art__img--a/--b）+ 纯 CSS 渐变点阵兜底；无外链库/字体、不内嵌图片数据。
+ *
+ * 真图层接线约定（ui-story2.js，本文件只提供 CSS）：
+ *   - #s2art 内放两层 <div class="s2art__img s2art__img--a|--b" aria-hidden="true">，
+ *     背景图写在内联 style 的 background-image 上；
+ *   - 当前可见层加 .is-on（或 .s2art__img--on / data-on="1" 同义），600ms opacity 交叉淡入；
+ *   - 容器 #s2art 上 data-hasimg="1|0"：图 onload 置 1，onerror / 未连图置 0；
+ *   - 容器 #s2art 上 data-variant="open|turn|close" 选 Ken Burns，缺省时沿用
+ *     既有 .s2art--wide / --dark / --wash 类作同义映射。
+ */
+
+/* ══ 插画位 ══════════════════════════════════════ */
+.s2art {
+  --s2art-a: #12140d;
+  --s2art-b: #3a3a18;
+  --s2art-c: #f5e300;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 220px;
+  margin: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid #3a3d2c;
+  background-color: #0a0b07;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(245, 227, 0, .05) 0 1px, transparent 1px 46px),
+    radial-gradient(120% 90% at 18% 8%, rgba(255, 255, 255, .07), transparent 60%),
+    linear-gradient(158deg, var(--s2art-a) 0%, var(--s2art-a) 42%, var(--s2art-b) 100%);
+  isolation: isolate;
+}
+.s2art.s2art--none { display: none; }
+/* 美术数据未加载时的中性兜底：仍然给渐变与纹理，不留白 */
+.s2art--generic { filter: saturate(.55) contrast(.96); }
+.s2art--generic .s2art__cap { color: #8f9377; }
+
+/* 点阵层 */
+.s2art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: radial-gradient(rgba(255, 255, 255, .16) .75px, transparent .9px);
+  background-size: 5px 5px;
+  opacity: .5;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .35) 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .35) 62%, transparent 100%);
+}
+/* 扫描线与暗角 */
+.s2art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 2px, transparent 2px 4px),
+    radial-gradient(90% 80% at 50% 50%, transparent 42%, rgba(0, 0, 0, .62) 100%);
+  animation: s2art-scan 7s linear infinite;
+}
+
+/* 黄黑警示条：贴在底边 */
+.s2art__beam {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 6px;
+  z-index: 3;
+  opacity: .55;
+  background-image: repeating-linear-gradient(
+    115deg,
+    #e9d400 0 9px,
+    #14140c 9px 20px
+  );
+  background-size: 200% 100%;
+  animation: s2art-belt 6s linear infinite;
+}
+
+/* 标注：左下角小字 + 右上角美术名 */
+.s2art__cap {
+  position: absolute;
+  left: 10px; bottom: 12px;
+  z-index: 4;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: #d8d4bd;
+  text-shadow: 0 1px 0 #000;
+}
+.s2art__id {
+  position: absolute;
+  right: 10px; top: 8px;
+  z-index: 4;
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: rgba(245, 227, 0, .62);
+  border: 1px solid rgba(245, 227, 0, .28);
+  padding: 1px 6px;
+}
+
+/* ── 每幕的动机（motif） ── */
+.s2art--crane {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(245, 227, 0, .28) 0 2px, transparent 2px 92px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 34px),
+    linear-gradient(158deg, var(--s2art-a) 0 55%, var(--s2art-b) 100%);
+}
+.s2art--rail {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .10) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(90deg, rgba(255, 160, 60, .10) 0 1px, transparent 1px 60px),
+    linear-gradient(170deg, var(--s2art-a) 0 60%, var(--s2art-b) 100%);
+}
+.s2art--static {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 220, 235, .10) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, rgba(120, 220, 235, .05) 0 1px, transparent 1px 7px),
+    radial-gradient(100% 120% at 50% 50%, transparent 30%, rgba(0, 0, 0, .5)),
+    linear-gradient(180deg, var(--s2art-a) 0%, var(--s2art-b) 100%);
+}
+.s2art--twin {
+  background-image:
+    linear-gradient(90deg, transparent 48.6%, rgba(245, 227, 0, .22) 48.6% 49.2%, transparent 49.2%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 26px),
+    linear-gradient(150deg, var(--s2art-a) 0 50%, var(--s2art-b) 100%);
+}
+.s2art--vault {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(245, 227, 0, .10) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(90deg, rgba(245, 227, 0, .10) 0 1px, transparent 1px 18px),
+    radial-gradient(60% 60% at 50% 55%, rgba(245, 227, 0, .16), transparent 70%),
+    linear-gradient(180deg, var(--s2art-a) 0%, var(--s2art-b) 100%);
+}
+.s2art--grid {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 16px),
+    linear-gradient(150deg, var(--s2art-a) 0%, var(--s2art-b) 100%);
+}
+
+/* ── 明暗变体：开场宽 / 转折暗 / 收束水洗 ── */
+.s2art--wide { filter: saturate(1.05) brightness(1.06); }
+.s2art--dark { filter: saturate(.9) brightness(.72) contrast(1.06); }
+.s2art--dark::after { background-image: radial-gradient(80% 70% at 50% 45%, transparent 22%, rgba(0, 0, 0, .8) 100%); }
+.s2art--wash { filter: saturate(.5) brightness(1.1) contrast(.9); }
+.s2art--wash::before { opacity: .28; }
+
+/* ── 动态建议（美术交付后换成真图，这里只做占位呼吸） ── */
+.s2art--m-drift::after { animation: s2art-scan 9s linear infinite; }
+.s2art--m-scan::after { animation: s2art-scan 3.2s linear infinite; }
+.s2art--m-flicker { animation: s2art-flicker 5.5s steps(2, end) infinite; }
+.s2art--m-drift .s2art__beam { animation-duration: 9s; }
+.s2art--m-scan .s2art__beam { animation-duration: 4s; }
+
+@keyframes s2art-scan {
+  from { background-position: 0 0, 50% 50%; }
+  to   { background-position: 0 24px, 50% 50%; }
+}
+@keyframes s2art-belt {
+  from { background-position: 0 0; }
+  to   { background-position: 200% 0; }
+}
+@keyframes s2art-flicker {
+  0%, 92%, 100% { opacity: 1; }
+  93% { opacity: .72; }
+  94% { opacity: 1; }
+  96% { opacity: .8; }
+}
+
+/* ══ 真·CG 图层（交叉淡入 / Ken Burns / 兜底） ══════════════════════════════════
+ * 两层 --a / --b 轮换：换场时把新图写进隐藏层，下一帧再加 .is-on；
+ * 600ms 内新层淡入、旧层淡出，完成交叉淡入。层自身不设底色，
+ * 图未加载出来时露出的是 .s2art 自己的渐变 + 点阵，不会出现黑框/空框。
+ */
+.s2art__img {
+  position: absolute;
+  inset: -2%;                    /* 铺满 + 2% 出血：横移/推近不露空边（overflow 已裁） */
+  z-index: 0;                    /* 在 ::before 点阵(1) 与 ::after 扫描线(2) 之下 */
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  transform-origin: 50% 50%;
+  will-change: opacity, transform;
+}
+.s2art__img.is-on,
+.s2art__img--on,
+.s2art__img[data-on="1"] { opacity: 1; }
+
+/* 幕色乘色：用 --s2art-a/b 叠 24%（20–30% 区间）压住照片，保证角标文字对比 */
+.s2art__img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(158deg, var(--s2art-a, #12140d), var(--s2art-b, #3a3a18));
+  opacity: .24;
+  mix-blend-mode: multiply;
+}
+/* 上下暗角：左下角标注 / 右上 art id 落在压暗区，不靠运气 */
+.s2art__img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(180deg,
+    rgba(0, 0, 0, .24) 0%,
+    rgba(0, 0, 0, 0) 26%,
+    rgba(0, 0, 0, 0) 64%,
+    rgba(0, 0, 0, .42) 100%);
+}
+
+/* 变体动效：缓慢到几乎察觉不到，只在停留时提供呼吸感 */
+.s2art[data-variant="open"] .s2art__img,
+.s2art--wide .s2art__img {
+  animation: s2art-kb-open 26s ease-in-out infinite alternate;
+}
+.s2art[data-variant="turn"] .s2art__img,
+.s2art--dark .s2art__img {
+  animation: s2art-kb-turn 22s ease-in-out infinite alternate;
+}
+.s2art[data-variant="close"] .s2art__img,
+.s2art--wash .s2art__img {
+  animation: s2art-kb-close 26s ease-in-out infinite alternate;
+}
+@keyframes s2art-kb-open {
+  from { transform: scale(1); }
+  to   { transform: scale(1.06); }
+}
+@keyframes s2art-kb-turn {
+  from { transform: translateX(-1.5%); }
+  to   { transform: translateX(1.5%); }
+}
+@keyframes s2art-kb-close {
+  from { transform: scale(1.05); }
+  to   { transform: scale(1); }
+}
+
+/* 兜底：无图 / 加载失败 —— 两层一律不占像素，恢复点阵与扫描线，绝不出现空框 */
+.s2art[data-hasimg="0"] .s2art__img {
+  opacity: 0 !important;
+  animation: none;
+}
+.s2art[data-hasimg="0"]::before { opacity: .5; }
+.s2art[data-hasimg="0"]::after { opacity: 1; }
+/* 真图就位时点阵让位，别把照片糊成网点 */
+.s2art[data-hasimg="1"]::before { opacity: .3; }
+
+/* 高视口（900px 起）：插画位 220 → 260，正文与选项的排版尺寸一点不动 */
+@media (min-height: 900px) and (min-width: 641px) {
+  .s2art { max-height: 260px; }
+}
+
+/* ══ 打字机 ══════════════════════════════════════ */
+.s2body p { white-space: pre-wrap; }
+.s2body--typing .s2p:last-child::after {
+  content: "▌";
+  margin-left: 2px;
+  color: var(--accent, #f5e300);
+  animation: s2caret .85s steps(1, end) infinite;
+}
+.s2body--wait { cursor: pointer; }
+.s2body--wait::after {
+  content: "▾";
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #8c9070;
+  animation: s2bob 1.1s ease-in-out infinite;
+}
+@keyframes s2caret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes s2bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+/* 选项禁用态（未读完不许点） */
+.s2choices--off { opacity: .45; pointer-events: none; }
+
+/* 失败：被点选项下的常驻小红字 */
+.s2c { position: relative; }
+.s2c--fail { border-color: #7c2a22; }
+.s2cwhy {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  color: #ff8b7a;
+}
+.s2c--fail .s2cwhy::before { content: "× "; }
+
+/* 开局三选一 */
+.s2start .s2ct em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .16em;
+  color: #8f9377;
+  margin-left: 6px;
+}
+.s2start .s2sub {
+  display: block;
+  margin-top: 6px;
+  font-family: "Consolas", monospace;
+  font-size: 10px;
+  color: #b3b28e;
+}
+
+/* ══ 幕间黑卡 ══════════════════════════════════════ */
+.s2inter {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050604;
+  cursor: pointer;
+}
+.s2inter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(70% 60% at 50% 50%, transparent 30%, rgba(0, 0, 0, .85));
+}
+.s2inter__in { position: relative; z-index: 1; width: min(560px, 84vw); text-align: left; }
+.s2inter__l {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.7;
+  letter-spacing: .1em;
+  color: #dedbc6;
+  opacity: 0;
+  animation: s2inter-in .6s ease-out forwards;
+}
+.s2inter__f {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 1px solid #2b2d20;
+  font-size: 10px;
+  letter-spacing: .34em;
+  color: #f5e300;
+}
+.s2inter__k {
+  margin-top: 10px;
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: #5c5f4a;
+}
+@keyframes s2inter-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ 确认弹窗（intel / tipoff / borrow） ══════════════════════════════════════ */
+.s2ask {
+  position: fixed;
+  inset: 0;
+  z-index: 9950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 3, 2, .66);
+  animation: s2ask-bg .16s ease-out;
+}
+.s2ask__card {
+  width: min(400px, 84vw);
+  padding: 18px 20px 14px;
+  background: #0e100b;
+  border: 1px solid #4a4d38;
+  border-left: 3px solid #f5e300;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .7);
+  animation: s2ask-in .18s ease-out;
+}
+.s2ask__k { font-size: 9px; letter-spacing: .32em; color: #8f9377; }
+.s2ask__t { margin: 6px 0 12px; font-size: 17px; line-height: 1.4; color: #e7e4cd; }
+.s2ask__l { display: block; margin: 0; }
+.s2ask__r {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid #23251a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.s2ask__r em {
+  flex: 0 0 52px;
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: #7f836a;
+  padding-top: 2px;
+}
+.s2ask__r span { color: #cfcdb6; }
+.s2ask__b { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.s2ask__no, .s2ask__yes {
+  padding: 7px 16px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .14em;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid #4a4d38;
+  color: #b9b8a0;
+}
+.s2ask__yes { background: #f5e300; border-color: #f5e300; color: #14140c; font-weight: 600; }
+.s2ask__no:hover { border-color: #8f9377; color: #e7e4cd; }
+.s2ask__yes:hover { background: #fff04a; }
+@keyframes s2ask-bg { from { opacity: 0; } to { opacity: 1; } }
+@keyframes s2ask-in { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+
+/* ══ 失败 toast（顶部，红） ══════════════════════════════════════ */
+.s2toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9960;
+  padding: 9px 16px;
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: #ffd9d2;
+  background: #3d1310;
+  border: 1px solid #a33a2c;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .55);
+  animation: s2toast-in .18s ease-out;
+  transition: opacity .5s ease, transform .5s ease;
+}
+.s2toast--fade { opacity: 0; transform: translate(-50%, -6px); }
+@keyframes s2toast-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ══ 结局年鉴（历史最佳 / 历史最差 / 本局） ══════════════════════════════════════ */
+.s2annals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #3a3d2c;
+}
+.s2annals__c { display: flex; align-items: baseline; gap: 6px; }
+.s2annals__c em {
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: #7f836a;
+}
+.s2annals__c b { font-size: 13px; font-weight: 600; color: #cfcdb6; }
+.s2annals__c i { font-style: normal; font-size: 9px; color: #5c5f4a; }
+.s2annals__c--now b { color: #f5e300; }
+
+/* ══ 小屏 ══════════════════════════════════════ */
+@media (max-width: 640px) {
+  .s2art { max-height: 140px; margin-bottom: 10px; }
+  .s2art__cap { font-size: 9px; left: 8px; bottom: 9px; }
+  .s2art__id { display: none; }
+  .s2inter__l { font-size: 15px; margin-bottom: 10px; }
+  .s2ask__card { padding: 16px 16px 12px; }
+  .s2ask__r { font-size: 11px; }
+  .s2ask__r em { flex-basis: 46px; }
+}
+
+/* ══ 尊重减少动态 ══════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .s2art::after,
+  .s2art__beam,
+  .s2art--m-flicker,
+  .s2body--typing .s2p:last-child::after,
+  .s2body--wait::after,
+  .s2inter__l,
+  .s2ask__card,
+  .s2ask,
+  .s2toast {
+    animation: none;
+  }
+  /* 真图层的 Ken Burns 全部停用；交叉淡入只留 opacity，不产生位移 */
+  .s2art__img,
+  .s2art[data-variant] .s2art__img {
+    animation: none !important;
+    transform: none !important;
+  }
+  .s2inter__l { opacity: 1; }
+}

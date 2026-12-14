@@ -1,0 +1,435 @@
+﻿/* ============================================================
+ * BAKER TERMINAL v19.19 · 设置中心样式
+ *   #bset 自绘模态框（顶栏 ⚙ 打开）+ 画面效果档位带来的 body 类
+ *   · body.fx-low    省电：关雨幕 / CRT / 扫描线 / 颗粒
+ *   · body.fx-reduce 减少动态效果：动画/过渡压到 0.01s（保留 animationend）
+ *   · body.fx-high   高：雨幕/颗粒略强（只改变量，不动布局）
+ *   只作用于设置面板与效果层，不覆写既有布局（不改 width/height/flex）
+ * ========================================================== */
+
+/* ── 遮罩 + 面板 ─────────────────────────────────────── */
+#bset {
+  position: fixed;
+  inset: 0;
+  z-index: 99800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font: 13px/1.6 Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace;
+  color: var(--txt, #c8d6e8);
+}
+
+#bset .bset__mask {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(8, 14, 22, .72), rgba(3, 5, 8, .86));
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+#bset .bset__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 95vw);
+  max-height: 88vh;
+  background: linear-gradient(180deg, #0d141d 0%, #0a1017 100%);
+  border: 1px solid #23324a;
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .66), 0 0 0 1px rgba(110, 231, 255, .05) inset;
+  overflow: hidden;
+  animation: bset-in .17s ease-out both;
+}
+
+@keyframes bset-in {
+  from { opacity: 0; transform: translateY(8px) scale(.992); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── 头部 ─────────────────────────────────────────────── */
+#bset .bset__hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #1b2536;
+  background: linear-gradient(180deg, #121a25, #0d141d);
+}
+
+#bset .bset__hd b {
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #eaf4ff;
+}
+
+#bset .bset__ver {
+  font-size: 11px;
+  color: #6ee7ff;
+  border: 1px solid rgba(110, 231, 255, .34);
+  background: rgba(110, 231, 255, .08);
+  border-radius: 999px;
+  padding: 1px 8px;
+  letter-spacing: .5px;
+}
+
+#bset .bset__x {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  line-height: 1;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #263243;
+  background: #10161f;
+  color: #8fa3bb;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+#bset .bset__x:hover {
+  color: #fff;
+  border-color: rgba(255, 92, 92, .7);
+  background: rgba(255, 92, 92, .16);
+}
+
+/* ── 内容区 ───────────────────────────────────────────── */
+#bset .bset__body {
+  padding: 4px 16px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#bset .bset__sec {
+  padding: 12px 0 8px;
+  border-bottom: 1px dashed #1a2434;
+}
+
+#bset .bset__sec:last-child { border-bottom: 0; }
+
+#bset .bset__sec h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #7d93ac;
+  text-transform: uppercase;
+}
+
+#bset .bset__sec h4 i {
+  font-style: normal;
+  color: rgba(110, 231, 255, .8);
+  margin-right: 7px;
+}
+
+#bset .bset__row {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  padding: 5px 0;
+}
+
+#bset .bset__row > label {
+  font-size: 12px;
+  color: #9fb2c9;
+  letter-spacing: .5px;
+}
+
+#bset .bset__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#bset .bset__side--vol { gap: 10px; }
+
+/* ── 分段按钮 ─────────────────────────────────────────── */
+#bset .bset__seg {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+#bset .bset__seg button {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid #223047;
+  background: #10161f;
+  color: #93a8c0;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+
+#bset .bset__seg button:hover:not(:disabled) {
+  border-color: rgba(110, 231, 255, .45);
+  color: #dff2ff;
+}
+
+#bset .bset__seg button.on {
+  background: rgba(110, 231, 255, .16);
+  border-color: rgba(110, 231, 255, .62);
+  color: #eaf6ff;
+  box-shadow: 0 0 0 1px rgba(110, 231, 255, .12) inset;
+}
+
+#bset button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+/* ── 开关 ─────────────────────────────────────────────── */
+#bset .bset__sw {
+  position: relative;
+  width: 44px;
+  height: 23px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #223047;
+  background: #0f151d;
+  cursor: pointer;
+  transition: border-color .14s, background .14s;
+}
+
+#bset .bset__sw i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #5b6e85;
+  transition: left .14s ease, background .14s ease;
+}
+
+#bset .bset__sw[aria-checked="true"] {
+  background: rgba(110, 231, 255, .16);
+  border-color: rgba(110, 231, 255, .55);
+}
+
+#bset .bset__sw[aria-checked="true"] i {
+  left: 23px;
+  background: #6ee7ff;
+  box-shadow: 0 0 8px rgba(110, 231, 255, .55);
+}
+
+/* ── 普通按钮 ─────────────────────────────────────────── */
+#bset .bset__btn {
+  padding: 5px 13px;
+  border-radius: 6px;
+  border: 1px solid #2a3b56;
+  background: #131b26;
+  color: #c5d8ec;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+
+#bset .bset__btn:hover {
+  background: rgba(110, 231, 255, .14);
+  border-color: rgba(110, 231, 255, .5);
+  color: #eaf6ff;
+}
+
+#bset .bset__btn--on {
+  border-color: rgba(245, 184, 66, .6);
+  color: #f5d58a;
+  background: rgba(245, 184, 66, .12);
+}
+
+#bset .bset__btn--warn:hover {
+  border-color: rgba(245, 184, 66, .62);
+  background: rgba(245, 184, 66, .12);
+  color: #ffe7ad;
+}
+
+/* ── 音量滑杆 ─────────────────────────────────────────── */
+#bset .bset__range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 190px;
+  height: 4px;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(90deg,
+    #6ee7ff 0%, #6ee7ff var(--bset-vol, 70%),
+    #1d2836 var(--bset-vol, 70%), #1d2836 100%);
+}
+
+#bset .bset__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0a1119;
+  border: 2px solid #6ee7ff;
+  box-shadow: 0 0 8px rgba(110, 231, 255, .45);
+}
+
+#bset .bset__range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0a1119;
+  border: 2px solid #6ee7ff;
+}
+
+#bset .bset__val {
+  min-width: 34px;
+  font-size: 12px;
+  color: #eaf4ff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 提示文字 ─────────────────────────────────────────── */
+#bset .bset__hint {
+  margin: 3px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #6b7d94;
+}
+
+#bset .bset__hint--in {
+  margin: 0;
+  font-size: 11px;
+}
+
+#bset .bset__hint.warn { color: #d8a94a; }
+
+#bset .bset__hint code {
+  color: #8fd8e8;
+  background: rgba(110, 231, 255, .08);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* ── 底部 ─────────────────────────────────────────────── */
+#bset .bset__ft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid #1b2536;
+  background: #0b1119;
+}
+
+#bset .bset__ft .bset__btn { margin-left: auto; }
+
+#bset .bset__tip {
+  font-size: 11px;
+  color: #4ade80;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity .16s, transform .16s;
+}
+
+#bset .bset__tip.on {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── 窄屏（手机 / 小窗） ──────────────────────────────── */
+@media (max-width: 620px) {
+  #bset { padding: 0; align-items: stretch; }
+  #bset .bset__panel { width: 100%; max-height: 100%; border-radius: 0; border: 0; }
+  #bset .bset__row { grid-template-columns: 1fr; gap: 4px; }
+  #bset .bset__range { width: 100%; flex: 1 1 120px; }
+  #bset .bset__body { padding: 0 12px 8px; }
+}
+
+/* ============================================================
+ * 画面效果档位
+ * ========================================================== */
+
+/* 高：只把效果层的节奏/浓度抬一点，不动任何布局尺寸 */
+body.fx-high {
+  --tbx-rain-dur: 1s;
+  --tbx-crt-grain: .8s;
+  --tbx-crt-op: .065;
+}
+
+/* 省电：雨幕 / CRT / 扫描线 / 颗粒 全关（目标选择器与视效层一一对应） */
+body.fx-low .tbx-fx-rain,
+body.fx-low .tbx-fx-crt,
+body.fx-low .tbx-fx-crt__scan,
+body.fx-low .tbx-fx-crt__grain,
+body.fx-low .tbx-fx-crt__vig {
+  display: none !important;
+  animation: none !important;
+}
+
+/* 其余装饰性动画（警示条纹 / 开屏 / 盖章 / 闪烁）一并停掉，但不碰 transform 与尺寸 */
+body.fx-low .tbx-hazard,
+body.fx-low .tbx-seal,
+body.fx-low #ef-boot,
+body.fx-low #ef-boot *,
+body.fx-low .s2art-cg__grain {
+  animation: none !important;
+}
+
+/* 减少动态效果：动画压到 0.01s（不是 0s，避免监听 animationend 的代码收不到事件）、
+   过渡同样压短；循环动画只播一次，滚动改为瞬时。 */
+body.fx-reduce *,
+body.fx-reduce *::before,
+body.fx-reduce *::after {
+  animation-duration: .01s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* 减少动态效果时，视效层直接收掉（和 tbx-motion-off 同款，避免闪烁） */
+body.fx-reduce .tbx-fx-rain,
+body.fx-reduce .tbx-fx-crt {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bset .bset__panel { animation: none !important; }
+}
+
+/* ══ v19.19 主题对齐：设置面板并入终端配色（深炭底 + 金强调） ══ */
+#bset { color: #cfc7b4; }
+#bset .bset__mask { background: rgba(4,5,3,.78); backdrop-filter: blur(3px); }
+#bset .bset__panel {
+  background: linear-gradient(180deg, #14150f 0%, #0b0c08 100%);
+  border: 1px solid #3a3a32; border-radius: 4px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.72), inset 0 0 0 1px rgba(245,227,0,.04);
+}
+#bset .bset__hd { border-bottom: 1px solid #33352a; background: linear-gradient(180deg,#181a10,#10110b); }
+#bset .bset__hd h3 { color: #f5e300; letter-spacing: 3px; font-weight: 700; }
+#bset .bset__ver { color: #8b8979; border: 1px solid #33352a; background: #0b0c08; border-radius: 3px; }
+#bset .bset__x { color: #cfc7b4; border: 1px solid #33352a; background: #14150f; border-radius: 3px; }
+#bset .bset__x:hover { border-color: #f5e300; color: #f5e300; }
+#bset .bset__body { background: transparent; }
+#bset .bset__sec h4 { color: #f5e300; letter-spacing: 2px; }
+#bset .bset__sec { border-color: #2a2b22; }
+#bset .bset__row label { color: #8b8979; }
+#bset .bset__seg button, #bset .bset__btn, #bset .bset__sw {
+  background: #14150f; border: 1px solid #33352a; color: #cfc7b4; border-radius: 3px;
+}
+#bset .bset__seg button.on, #bset .bset__btn.on { background: #f5e300; border-color: #f5e300; color: #0b0c08; }
+#bset .bset__seg button:hover, #bset .bset__btn:hover { border-color: #f5e300; color: #f5e300; }
+#bset .bset__btn--warn { border-color: #b8402c; color: #e06a52; }
+#bset .bset__sw[aria-checked="true"] { background: #f5e300; border-color: #f5e300; }
+#bset .bset__sw[aria-checked="true"] i { background: #0b0c08; }
+#bset input[type=range] { accent-color: #f5e300; }
+#bset .bset__hint { color: #7d7b6c; }
+#bset .bset__foot { border-top: 1px solid #33352a; background: #10110b; }/* v19.19 收尾：把残留的冷色件全部压到金/炭色 */
+#bset .bset__sw { border-color: #33352a !important; background: #14150f !important; }
+#bset .bset__sw i { background: #6f6d5c !important; box-shadow: none !important; }
+#bset .bset__sw[aria-checked="true"] { background: #f5e300 !important; border-color: #f5e300 !important; }
+#bset .bset__sw[aria-checked="true"] i { background: #0b0c08 !important; }
+#bset .bset__btn--primary, #bset .bset__foot .bset__btn { background: #f5e300 !important; border-color: #f5e300 !important; color: #0b0c08 !important; }
+#bset .bset__btn--primary:hover, #bset .bset__foot .bset__btn:hover { background: #fff45a !important; color: #0b0c08 !important; }
+#bset input[type=range]::-webkit-slider-runnable-track { background: #2a2b22; height: 4px; border-radius: 2px; }
+#bset input[type=range]::-webkit-slider-thumb { background: #f5e300; -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; margin-top: -5px; }
+#bset input[type=range] { -webkit-appearance: none; background: transparent; }

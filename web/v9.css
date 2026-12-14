@@ -1,0 +1,22 @@
+/* v9 —— 运营控制 / 市场容量 / 外汇四币 */
+.v9card{border:1px solid #1c2735;background:linear-gradient(180deg,#0d1218,#0b1016);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.v9card .secttl{margin:0 0 10px}
+.v9row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
+.v9lab{font-size:11px;color:#8b9bb0;letter-spacing:.06em;margin-right:2px}
+.v9row .mini{padding:3px 9px;font-size:11px}
+.v9row .mini.on{background:#1d3a2c;border-color:#2e7a55;color:#79d19d}
+.num-in{width:88px;background:#0a0f15;border:1px solid #1d2a38;color:#cfe0f0;border-radius:4px;padding:3px 6px;font-size:11px;font-family:inherit}
+.v9row select{background:#0a0f15;border:1px solid #1d2a38;color:#cfe0f0;border-radius:4px;padding:3px 6px;font-size:11px;font-family:inherit}
+.v9tbl{margin-top:4px}
+.v9tbl td,.v9tbl th{font-size:11px;padding:4px 6px}
+.pbar{height:6px;background:#111a24;border-radius:3px;overflow:hidden;min-width:70px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2e7a55,#c9a227);transition:width .3s}
+.fxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.fxc{border:1px solid #1a2431;border-radius:5px;padding:8px 10px;background:#0b1118}
+.fxn{font-size:11px;color:#a9b8c8}
+.fxr{font-size:16px;color:#e6eef7;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.fxr span{font-size:11px}
+.fxm{font-size:10px;color:#6f8095}
+.fxd{font-size:10px;color:#55677c;margin-top:3px;line-height:1.4}
+.v9note{font-size:10.5px;color:#5d6f83;margin-top:8px;line-height:1.5}
+@media (max-width:1240px){.fxgrid{grid-template-columns:repeat(2,1fr)}}

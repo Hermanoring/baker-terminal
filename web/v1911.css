@@ -1,0 +1,123 @@
+/* BAKER TERMINAL · v19.11 · 多视图样式（不改主题，只借用既有变量） */
+
+.v1911bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  padding: 6px 7px;
+  border-bottom: 1px solid var(--line, #1e2732);
+  background: linear-gradient(180deg, rgba(20, 26, 34, .92), rgba(12, 16, 22, .92));
+}
+
+.v1911bar .v1911v {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 4px 6px 4px 7px;
+  border: 1px solid var(--line, #1e2732);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim, #8b97a6);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s, transform .12s;
+}
+
+.v1911bar .v1911v b { font-weight: 600; }
+.v1911bar .v1911v i {
+  font-style: normal;
+  font-size: 9px;
+  opacity: .55;
+  padding-left: 1px;
+  line-height: 12px;
+}
+
+.v1911bar .v1911v:hover {
+  color: var(--ink, #d7e1ec);
+  border-color: rgba(245, 184, 66, .45);
+  transform: translateY(-1px);
+}
+
+.v1911bar .v1911v.on {
+  color: #0d1218;
+  background: var(--accent, #f5b842);
+  border-color: var(--accent, #f5b842);
+  box-shadow: 0 0 0 1px rgba(245, 184, 66, .25), 0 4px 12px -6px rgba(245, 184, 66, .6);
+}
+.v1911bar .v1911v.on i { opacity: .8; }
+
+.v1911bar .v1911hint {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: .6px;
+  color: var(--dim, #8b97a6);
+  opacity: .7;
+  white-space: nowrap;
+}
+
+/* 视图提示条 */
+.v1911tip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 11px 8px;
+  border-bottom: 1px solid var(--line, #1e2732);
+  background: rgba(245, 184, 66, .045);
+  border-left: 2px solid var(--accent, #f5b842);
+}
+.v1911tip b {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--accent, #f5b842);
+  font-weight: 600;
+}
+.v1911tip span {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--dim, #8b97a6);
+}
+.v1911tip.hide { display: none; }
+
+/* 收拢后的页签：单行、可横滑，不再叠三层 */
+.col .tabs.v1911single {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.col .tabs.v1911single::-webkit-scrollbar { height: 4px; }
+.col .tabs.v1911single::-webkit-scrollbar-thumb { background: rgba(139, 151, 166, .35); }
+
+/* 切页的轻微滑入，别做成花活 */
+.col .tabs.v1911slide { animation: v1911slide .22s ease-out; }
+@keyframes v1911slide {
+  from { opacity: .55; transform: translateY(-2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 内容区切换的淡入（只作用于左栏 pane） */
+.col-info .pane:not(.hide) { animation: v1911fade .18s ease-out; }
+@keyframes v1911fade {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+
+/* 移动端：视图条吸顶，按钮更紧凑 */
+@media (max-width: 900px) {
+  .v1911bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 6px 8px;
+    gap: 5px;
+    backdrop-filter: blur(6px);
+  }
+  .v1911bar .v1911v { padding: 5px 8px; font-size: 11px; }
+  .v1911bar .v1911hint { display: none; }
+  .v1911tip { padding: 6px 9px; }
+  .v1911tip span { font-size: 10.5px; }
+}

@@ -1,0 +1,193 @@
+/* Baker Terminal v17 · 世界与叙事 + 移动端操作修正 */
+
+/* ===== 通用卡片 ===== */
+.v17card {
+  margin: 10px; padding: 10px 11px; border: 1px solid #1e2a38; border-radius: 8px;
+  background: rgba(14, 19, 26, .78);
+}
+.v17hd { font-size: 11px; letter-spacing: 2px; color: #8fb4cc; margin-bottom: 8px; }
+.v17sub { letter-spacing: 0; color: #5d7286; font-size: 10.5px; margin-left: 6px; }
+.v17tip { font-size: 10.5px; line-height: 1.7; color: #6f8499; margin: 6px 0; }
+.v17empty { font-size: 11px; color: #5d7286; padding: 8px 0; }
+.v17row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.v17tag {
+  font-size: 10px; padding: 2px 7px; border: 1px solid #2a3648; border-radius: 999px; color: #7b8fa4;
+}
+.v17tag.on { border-color: #2f6b5a; color: #5ad1a0; }
+.v17tag.bad { border-color: #6b2a2a; color: #ff8080; }
+
+/* ===== 剧情章节 ===== */
+.v17ch { border-left: 2px solid #f5b842; padding-left: 9px; }
+.v17ch-n { font-size: 13px; color: #f0d38a; margin-bottom: 4px; }
+.v17ch-t { font-size: 10px; color: #6f8499; margin-left: 6px; letter-spacing: 0; }
+.v17ch-l { font-size: 12px; color: #c8d6e8; margin: 3px 0 5px; }
+.v17ch-b { font-size: 11.5px; line-height: 1.85; color: #8fa4b8; }
+.v17next { margin-top: 8px; font-size: 10.5px; color: #6f8499; }
+.v17next b { color: #b9c8da; }
+
+/* ===== 表格 ===== */
+.v17tab { width: 100%; border-collapse: collapse; font-size: 11px; margin: 4px 0; }
+.v17tab th {
+  text-align: left; font-weight: 400; color: #5d7286; font-size: 10px;
+  border-bottom: 1px solid #1e2a38; padding: 3px 4px; letter-spacing: 1px;
+}
+.v17tab td { padding: 4px; border-bottom: 1px dashed #16202c; color: #a8bccd; }
+.v17tab tr:last-child td { border-bottom: 0; }
+
+/* ===== 按钮 ===== */
+.v17btn {
+  font: inherit; font-size: 10.5px; padding: 3px 9px; cursor: pointer;
+  background: #14202c; color: #a8c6dc; border: 1px solid #2a3b52; border-radius: 4px;
+}
+.v17btn:hover { border-color: #6ee7ff; color: #e6f7ff; }
+.v17btn.alt:hover { border-color: #ff8080; color: #ffd0d0; }
+.v17btn.on { background: #123243; border-color: #2c6f8a; color: #c8f0ff; }
+.v17btn[disabled] { opacity: .4; cursor: default; }
+
+/* ===== 记者名单 ===== */
+.v17js { display: grid; gap: 8px; }
+.v17j-s { font-size: 10px; letter-spacing: 1px; color: #6f8499; margin-bottom: 3px; }
+.v17j-r {
+  display: flex; align-items: baseline; gap: 7px; font-size: 11px;
+  padding: 2px 0; border-bottom: 1px dashed #16202c;
+}
+.v17j-r b { color: #c8d6e8; font-weight: 500; }
+.v17j-t { color: #6f8499; font-size: 10.5px; flex: 1; }
+.v17j-m { font-size: 10px; color: #7b8fa4; }
+.v17j-m.up { color: #5ad1a0; }
+.v17j-m.dn { color: #ff8080; }
+
+/* ===== 新闻卡装饰 ===== */
+.v17meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 10px; }
+.v17j-tag { color: #8fb4cc; border: 1px solid #23364a; border-radius: 3px; padding: 0 5px; }
+.v17chain { color: #6f8499; }
+.v17br { color: #f5b842; }
+
+/* ===== 弹层 ===== */
+.v17m {
+  position: fixed; inset: 0; z-index: 2000; background: rgba(3, 6, 9, .72);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.v17m-box {
+  width: min(600px, 100%); max-height: 82vh; overflow: auto;
+  background: #0d141c; border: 1px solid #2a3b52; border-radius: 10px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .7);
+}
+.v17m-hd {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 14px; border-bottom: 1px solid #1e2a38; font-size: 12.5px; color: #f0d38a;
+}
+.v17m-x { font-size: 10.5px; color: #6f8499; cursor: pointer; }
+.v17m-x:hover { color: #ff8080; }
+.v17m-bd { padding: 12px 14px 16px; }
+.v17q { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.v17q > div { background: #111a24; border: 1px solid #1e2a38; border-radius: 6px; padding: 8px 10px; }
+.v17q span { display: block; font-size: 10px; color: #6f8499; letter-spacing: 1px; }
+.v17q b { font-size: 14px; color: #c8f0ff; font-weight: 500; }
+
+/* ===== 提示 ===== */
+.v17toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+  background: #14202c; border: 1px solid #2a3b52; color: #c8d6e8;
+  font-size: 11.5px; padding: 7px 14px; border-radius: 6px; z-index: 2100;
+  transition: opacity .4s, transform .4s;
+}
+.v17toast.bad { border-color: #6b2a2a; color: #ffb0b0; }
+.v17toast.out { opacity: 0; transform: translateX(-50%) translateY(6px); }
+
+/* ===== 新手引导 ===== */
+.g17btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin-left: 8px; border-radius: 50%;
+  border: 1px solid #2a3b52; color: #8fb4cc; font-size: 11px; cursor: pointer;
+}
+.g17btn:hover { border-color: #6ee7ff; color: #e6f7ff; }
+
+.g17 {
+  position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%);
+  width: min(430px, calc(100vw - 24px)); z-index: 1500;
+  background: #0d141c; border: 1px solid #2c6f8a; border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .75), 0 0 0 1px rgba(110, 231, 255, .12) inset;
+  padding: 11px 13px;
+}
+.g17-h { display: flex; justify-content: space-between; font-size: 10px; color: #5d7286; letter-spacing: 1px; }
+.g17-x { cursor: pointer; }
+.g17-x:hover { color: #ff8080; }
+.g17-t { font-size: 13px; color: #6ee7ff; margin: 6px 0 5px; }
+.g17-b { font-size: 11.5px; line-height: 1.85; color: #9fb4c8; }
+.g17-f { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.g17-hole {
+  position: fixed; z-index: 1400; pointer-events: none; display: none;
+  border: 1px solid rgba(110, 231, 255, .85); border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(3, 6, 9, .55), 0 0 18px rgba(110, 231, 255, .45);
+  transition: all .2s ease;
+}
+
+/* ===== 移动端：推进按钮固定到底部，删掉右侧上下键 ===== */
+#qjump { display: none !important; }
+
+@media (max-width: 900px) {
+  #bottom {
+    position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 940;
+    height: 58px; padding: 0 10px !important; gap: 8px !important;
+    background: #0a0e13; border-top: 1px solid #22303f;
+    box-shadow: 0 -8px 22px rgba(0, 0, 0, .6);
+  }
+  #btn-next {
+    flex: 1 1 auto !important; height: 42px !important; min-height: 42px !important;
+    font-size: 14px !important; letter-spacing: 1px;
+  }
+  #rtbar, #hint { display: none !important; }
+  body { padding-bottom: 66px !important; }
+  .wrap { padding-bottom: 74px !important; }
+  .g17 { bottom: 70px; }
+  .v17toast { bottom: 96px; }
+  .v17m { padding: 10px; align-items: flex-start; padding-top: 10vh; }
+  .v17card { margin: 8px 6px; padding: 9px 10px; }
+  .v17tab { font-size: 10.5px; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  #bottom { height: 46px; }
+  #btn-next { height: 34px !important; min-height: 34px !important; font-size: 13px !important; }
+  body { padding-bottom: 54px !important; }
+  .g17 { bottom: 56px; max-height: 60vh; overflow: auto; }
+}
+
+/* ===== v17.0.1 表格自适应：金额再大也不挤掉「平仓 / 撤单」=====
+   1) 表格放进横向滚动容器，列宽不被压缩到不可读
+   2) 操作列 sticky 在右侧，滚动时始终可见可点
+   3) 窄屏隐藏交易码列，进一步腾出宽度
+*/
+.tblwrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.tblwrap::-webkit-scrollbar { height: 4px; }
+.tblwrap::-webkit-scrollbar-thumb { background: rgba(110, 231, 255, .25); border-radius: 2px; }
+
+table.act-tbl { width: 100%; }
+table.act-tbl td.act, table.act-tbl th.act {
+  position: sticky;
+  right: 0;
+  background: var(--panel2, #0d141c);
+  box-shadow: -10px 0 10px -10px rgba(0, 0, 0, .75);
+  z-index: 2;
+  white-space: nowrap;
+}
+table.act-tbl td.act { padding-left: 6px; }
+table.act-tbl td.act .mini { margin: 0; }
+
+/* 窄屏：优先保住操作按钮 */
+@media (max-width: 640px) {
+  table.act-tbl th:first-child,
+  table.act-tbl td:first-child { display: none; }
+  table.act-tbl td, table.act-tbl th { padding-left: 4px; padding-right: 4px; }
+  table.act-tbl td.num { font-size: 10.5px; }
+  table.act-tbl td.act { padding-left: 4px; padding-right: 2px; }
+  table.act-tbl td.act .mini { padding: 5px 10px; font-size: 11px; }
+}

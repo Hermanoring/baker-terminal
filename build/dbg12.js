@@ -1,0 +1,12 @@
+﻿const fs=require('fs');global.window=global;
+['data.js','data9.js','data11.js','engine.js','engine6.js','engine8.js','engine9.js','engine11.js'].forEach(f=>global.eval(fs.readFileSync('D:/Baker/web/'+f,'utf8')));
+const E=global.BakerEngine; const e=new E('simple',20261206,'solo'); e.v11init();
+console.log('chain', e.chain, 'demand', e.chain&&e.chain.demand);
+e.cash=900000; e.opsBuild('chem');
+const s=e.ops.sites[0]; s.ready=0;
+const D9=global.BAKER_DATA9;
+console.log('op2', e.op2);
+console.log('WAGE9?', D9.WAGE9, 'POWER_PRICE', D9.POWER_PRICE, 'MAINT_RATE', D9.MAINT_RATE);
+const rep=e.opsAdvance();
+console.log('rep', JSON.stringify(rep).slice(0,300));
+console.log('cash', e.cash, 'inv', e.ops.inv);

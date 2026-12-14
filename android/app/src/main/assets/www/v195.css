@@ -1,0 +1,107 @@
+/* BAKER TERMINAL · v19.5 情报资产样式
+   只用 ef-theme 的变量，不改既有组件外观；命名前缀 i195- 避免与旧样式冲突。 */
+
+#pane-intel { display: flex; flex-direction: column; gap: 10px; }
+
+.i195-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.i195-title { font-size: 14px; font-weight: 600; color: var(--txt); letter-spacing: .02em; }
+.i195-sub { font-size: 11px; color: var(--dim); margin-left: 6px; font-weight: 400; }
+.i195-tax { font-size: 11px; color: var(--txt2); font-variant-numeric: tabular-nums; }
+.i195-tax b { color: var(--accent); font-weight: 600; }
+.i195-sep { color: var(--line3); margin: 0 5px; }
+
+.i195-note {
+  font-size: 11px; line-height: 1.6; color: var(--dim);
+  background: var(--panel2); border: 1px solid var(--line);
+  padding: 7px 9px; border-radius: 3px;
+}
+
+.i195-sec {
+  display: flex; align-items: baseline; gap: 8px;
+  font-size: 12px; color: var(--txt2); font-weight: 600;
+  margin-top: 4px; letter-spacing: .02em;
+}
+.i195-sec::before {
+  content: ''; width: 3px; height: 11px; background: var(--accent);
+  border-radius: 1px; transform: translateY(1px);
+}
+.i195-hint { font-size: 10px; color: var(--dim2); font-weight: 400; }
+
+.i195-shelf { display: flex; flex-direction: column; gap: 7px; }
+
+.i195-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-left: 2px solid var(--line2);
+  padding: 8px 10px; border-radius: 3px;
+}
+.i195-cardtop { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.i195-badge {
+  font-size: 10px; padding: 1px 6px; border-radius: 2px;
+  background: var(--accent-bg); color: var(--accent);
+  border: 1px solid var(--accent-dim);
+}
+.i195-badge.i195-rumor { color: var(--warn); border-color: #6b5a12; background: rgba(245, 227, 0, .06); }
+.i195-badge.i195-data { color: #7fd3e0; border-color: #1f4a52; background: rgba(127, 211, 224, .07); }
+.i195-badge.i195-ledger { color: var(--ok); border-color: #1f5237; background: rgba(55, 214, 122, .07); }
+.i195-badge.i195-relation { color: var(--gold); border-color: #5a4a1f; background: rgba(224, 182, 74, .07); }
+.i195-tag { font-size: 10px; color: var(--dim); }
+.i195-left { font-size: 10px; color: var(--dim2); margin-left: auto; }
+.i195-name { font-size: 13px; color: var(--txt); margin: 0 0 4px; font-weight: 600; }
+.i195-text { font-size: 12px; line-height: 1.55; color: var(--txt2); margin: 0 0 6px; }
+.i195-text.small { font-size: 11px; color: var(--dim); }
+.i195-meta {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  font-size: 10px; color: var(--dim2); margin-bottom: 6px;
+}
+.i195-meta b { color: var(--txt2); font-weight: 600; }
+.i195-buy { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.i195-price { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.i195-btn {
+  font: inherit; font-size: 11px; cursor: pointer;
+  padding: 4px 12px; border-radius: 2px;
+  background: var(--accent-bg); color: var(--accent);
+  border: 1px solid var(--accent-dim);
+}
+.i195-btn:hover { background: var(--accent-bg2); border-color: var(--accent-lo); }
+.i195-btn.ghost { background: transparent; color: var(--dim); border-color: var(--line2); }
+
+.i195-rows { display: flex; flex-direction: column; gap: 2px; }
+.i195-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; padding: 4px 6px; border-radius: 2px;
+  background: var(--panel2); border: 1px solid transparent;
+}
+.i195-row:hover { border-color: var(--line); }
+.i195-who { color: var(--dim); font-variant-numeric: tabular-nums; min-width: 30px; }
+.i195-call { color: var(--txt); font-variant-numeric: tabular-nums; }
+.i195-prob { color: var(--dim2); }
+.i195-doc { color: var(--txt2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.i195-dir { color: var(--accent); }
+.i195-hit { color: var(--ok); }
+.i195-miss { color: var(--up); }
+.i195-pend { color: var(--dim2); }
+
+.i195-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.i195-chip {
+  font: inherit; font-size: 10px; cursor: pointer;
+  padding: 2px 8px; border-radius: 10px;
+  background: transparent; color: var(--dim);
+  border: 1px solid var(--line2);
+}
+.i195-chip.on { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-bg2); }
+
+.i195-empty {
+  font-size: 11px; color: var(--dim2); padding: 10px;
+  border: 1px dashed var(--line2); border-radius: 3px; text-align: center;
+}
+
+@media (max-width: 620px) {
+  .i195-tax { font-size: 10px; }
+  .i195-row { font-size: 10px; }
+  .i195-doc { white-space: normal; }
+}

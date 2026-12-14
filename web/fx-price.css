@@ -1,0 +1,95 @@
+/* ============================================================================
+ * v19.18 · 价格读数动效（fx-price.css）
+ * ----------------------------------------------------------------------------
+ * 读数当仪表，不当消息：值真变了才动，动的是「数值本身」和一圈很淡的方向色；
+ * 不做整块背景闪、不做刷新式跳动、不出现 flash 类。
+ *
+ * 装配：app.html 里 style.css 之后引本文件（app.html 由壳层同学代插 <link>）；
+ *       index.html / story.html 不引也不会闪 —— style.css 的 v19.18 段已把
+ *       旧的 .tbx-flash 动画整体失效化。
+ *
+ * DOM 契约（与 fx-price.js 一一对应，CDP 可直接断言）：
+ *   .pxd-target                     被托管的读数节点（常驻）
+ *   .pxd-up / .pxd-down             仅值变化时短暂出现，200ms 内褪回元素自身色
+ *   .pxd-tick                       160ms 的 1px 下划线脉冲（::after 渐变消失）
+ *   方向色只改 color，不碰 background；用「隐式终点」写法（只写 0%/70% 关键帧），
+ *   动画结束点自动回到元素自身的颜色，所以 .fut 的青色、大盘的黄都不会被改掉。
+ * ========================================================================== */
+
+/* ── 基础钩子 ───────────────────────────────────────────────────────────── */
+.pxd-target {
+  position: relative;                    /* 给 ::after 定 containing block */
+  font-variant-numeric: tabular-nums;     /* 插值中字宽不跳动，列不会被顶 */
+  --pxd-up: var(--tbx-red, #e04a2a);      /* 涨：红 */
+  --pxd-down: var(--tbx-green, #7fc25a);  /* 跌：绿 */
+}
+
+/* 1px 下划线脉冲：只占自己这一格，不吃布局 */
+.pxd-target::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── 方向色带：0–140ms 满色，140–200ms 褪回自身色（隐式 100% 关键帧） ──── */
+@keyframes pxd-dir-up {
+  0%   { color: var(--pxd-up); }
+  70%  { color: var(--pxd-up); }
+}
+
+@keyframes pxd-dir-down {
+  0%   { color: var(--pxd-down); }
+  70%  { color: var(--pxd-down); }
+}
+
+/* 不写 animation-fill-mode：200ms 后动画自动收手，颜色回到元素当前的真实色 */
+.pxd-target.pxd-up   { animation: pxd-dir-up 200ms ease-out 1; }
+.pxd-target.pxd-down { animation: pxd-dir-down 200ms ease-out 1; }
+
+/* ── 下划线脉冲 ─────────────────────────────────────────────────────────── */
+@keyframes pxd-tick {
+  0%   { opacity: 0.55; transform: scaleX(0.55); }
+  55%  { opacity: 0.40; transform: scaleX(1); }
+}
+
+.pxd-target.pxd-tick::after {
+  animation: pxd-tick 160ms cubic-bezier(0.22, 0.61, 0.36, 1) 1;
+}
+
+/* ── 降级：减少动态偏好 → 不留动画，只留静态方向色（JS 同时改为直接跳变） ── */
+@media (prefers-reduced-motion: reduce) {
+  .pxd-target.pxd-up {
+    animation: none;
+    color: var(--pxd-up);
+  }
+  .pxd-target.pxd-down {
+    animation: none;
+    color: var(--pxd-down);
+  }
+  .pxd-target.pxd-tick::after {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* ── 降级：动效被冻结（命令面板「动效开关」） → 同上 ───────────────────── */
+body.tbx-motion-off .pxd-target.pxd-up {
+  animation: none;
+  color: var(--pxd-up);
+}
+body.tbx-motion-off .pxd-target.pxd-down {
+  animation: none;
+  color: var(--pxd-down);
+}
+body.tbx-motion-off .pxd-target.pxd-tick::after {
+  animation: none;
+  opacity: 0;
+  transform: none;
+}

@@ -1,0 +1,41 @@
+/* Baker Terminal v18.5 — 现货 + 行情 K 线 面板样式（信息列宽 400px） */
+.chip {
+  border: 1px solid #26313d; background: #111820; color: #9fb0c0;
+  border-radius: 999px; padding: 3px 9px; font-size: 11px; cursor: pointer;
+  margin: 0 4px 4px 0; line-height: 1.5;
+}
+.chip:hover { border-color: #3a4a5c; color: #d7e2ec; }
+.chip.on { background: #1d2a38; border-color: #4a6a8a; color: #e8f1fa; }
+
+/* ── 现货 ── */
+.spot-head { display: flex; flex-direction: column; gap: 8px; }
+.spot-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.spot-kpi > div { background: #0e151d; border: 1px solid #1d2833; border-radius: 8px; padding: 6px 8px; }
+.spot-kpi span { color: #7c8899; font-size: 11px; }
+.spot-kpi b { display: block; font-size: 14px; margin-top: 2px; color: #dbe6ef; }
+.spot-scroll { max-height: 360px; overflow: auto; margin-top: 8px; border: 1px solid #1d2833; border-radius: 8px; }
+.spot-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.spot-tbl th { position: sticky; top: 0; background: #0f161e; color: #8b98a8; font-weight: 500; text-align: left; padding: 6px; border-bottom: 1px solid #1d2833; z-index: 1; }
+.spot-tbl td { padding: 6px; border-bottom: 1px solid #161f29; vertical-align: top; }
+.spot-tbl td.num { text-align: right; }
+.spot-tbl .sub { color: #6f7c8b; font-size: 10px; margin-top: 2px; }
+.spot-tbl .good-ops { white-space: nowrap; }
+.spot-tbl .qin { width: 46px; background: #0b1117; border: 1px solid #2a3644; color: #dbe6ef; border-radius: 5px; padding: 2px 4px; font-size: 11px; margin-right: 3px; }
+.spot-tbl .btn.mini, .spot-tbl .btn { padding: 2px 6px; font-size: 11px; margin-right: 3px; }
+.spot-tbl .btn.ghost { background: transparent; border: 1px solid #2a3644; color: #9fb0c0; }
+.spot-log { max-height: 150px; overflow: auto; font-size: 11px; }
+.spot-log-row { padding: 3px 0; border-bottom: 1px dashed #1a232d; color: #b9c7d4; }
+
+/* ── K 线 ── */
+.kl-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.kl-codes, .kl-tfs { display: flex; flex-wrap: wrap; }
+.kl-wrap { position: relative; height: 300px; border: 1px solid #1d2833; border-radius: 8px; overflow: hidden; background: #0d1219; }
+#cv-kline { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#cv-kline:active { cursor: grabbing; }
+.kl-foot { margin-top: 5px; font-size: 11px; color: #93a1b0; }
+.kl-foot .dim { color: #6f7c8b; }
+.kl-tip { position: absolute; pointer-events: none; }
+
+@media (max-width: 1320px) {
+  .kl-wrap { height: 260px; }
+}

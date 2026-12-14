@@ -1,0 +1,498 @@
+/* ═══════════════════════════════════════════════════════════════════
+   BAKER TERMINAL · v19.4 终末地警戒黄工业风主题 (ef-theme.css)
+   ───────────────────────────────────────────────────────────────────
+   设计语言取自《明日方舟：终末地》官网的「工业编辑风」：
+     · 炭黑底 + 信号柠檬黄强调 + 全直角（border-radius: 0）
+     · 黑黄警戒斜纹（hazard stripe）作为分区装饰
+     · 三角形 / 六边形几何符号
+     · 等高线 / 工程网格 / 扫描线 / 数据流 四层程序化背景
+   本层只改「皮肤」，不动任何结构与数值：
+     · 不改 DOM 结构、不改 class 名、不改 JS 行为
+     · 全部通过 CSS 变量与覆盖选择器实现
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 主题令牌 ───────────────────────────────────────────── */
+:root {
+  /* 炭黑系（中性黑，叠加信号黄后呈暖金工业调） */
+  --bg:        #0a0a0a;
+  --panel:     #131313;
+  --panel2:    #191919;
+  --panel3:    #212121;
+  --line:      #2a2a27;
+  --line2:     #3a3a35;
+  --line3:     #55554c;
+
+  /* 信号黄（终末地标志色） */
+  --accent:    #f5e300;
+  --accent-hi: #fff45c;
+  --accent-lo: #a89c00;
+  --accent-dim:#6b6400;
+  --accent-bg: rgba(245, 227, 0, .10);
+  --accent-bg2:rgba(245, 227, 0, .05);
+
+  /* 文字：米白纸感 */
+  --txt:       #eceade;
+  --txt2:      #c8c6b4;
+  --dim:       #8b8a76;
+  --dim2:      #6a6a58;
+
+  /* 涨跌：沿用国内习惯（红涨绿跌），仅在黄调中做微调 */
+  --up:        #ff5f52;
+  --down:      #37d67a;
+  --warn:      #f5e300;
+  --bad:       #ff4d4d;
+  --ok:        #37d67a;
+  --gold:      #e0b64a;
+
+  /* 警戒斜纹（黑黄） */
+  --hazard: repeating-linear-gradient(
+    45deg,
+    #f5e300 0 10px,
+    #0b0d0a 10px 20px
+  );
+  --hazard-thin: repeating-linear-gradient(
+    45deg,
+    #f5e300 0 4px,
+    #0b0d0a 4px 8px
+  );
+
+  /* 几何符号（终末地：三角 / 六边形） */
+  --geo-tri:  polygon(50% 0, 100% 100%, 0 100%);
+  --geo-hex:  polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+
+  /* 字体：终末地官网用无衬线；数据区保留等宽以对齐数字 */
+  --font-ui: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, system-ui, sans-serif;
+  --font-num: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* 程序化背景层（等高线 + 工程网格），供多处复用 */
+  --ef-contour:
+    repeating-radial-gradient(ellipse 1200px 420px at 18% -10%,
+      rgba(245, 227, 0, .042) 0 1px, transparent 1px 34px),
+    repeating-radial-gradient(ellipse 900px 380px at 92% 8%,
+      rgba(245, 227, 0, .030) 0 1px, transparent 1px 30px);
+  --ef-grid:
+    linear-gradient(rgba(245, 227, 0, .028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 227, 0, .028) 1px, transparent 1px),
+    linear-gradient(rgba(245, 227, 0, .018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 227, 0, .018) 1px, transparent 1px);
+}
+
+/* 终末地风格：全直角化（状态圆点除外，见文末） */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* ── 1. 页面底：炭黑 + 程序化背景层 ───────────────────────── */
+/* 关键：html 承担画布底色，body 背景透明，
+   这样 body::before/after（z-index:-1）既能被看见，又永远压不到内容之上。 */
+html {
+  background: #0a0a0a !important;
+}
+body {
+  background: transparent !important;
+  color: var(--txt);
+}
+
+/* 背景层 1：等高线 + 工程网格 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--ef-contour), var(--ef-grid);
+  background-size:
+    100% 100%, 100% 100%,
+    120px 120px, 120px 120px,
+    24px 24px, 24px 24px;
+}
+
+/* 背景层 2：横向扫描线 + 纵向数据流光带 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg,
+      rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg,
+      transparent 0%,
+      rgba(245, 227, 0, .030) 45%,
+      rgba(245, 227, 0, .055) 50%,
+      rgba(245, 227, 0, .030) 55%,
+      transparent 100%);
+  background-size: 100% 3px, 100% 260px;
+  background-repeat: repeat, no-repeat;
+  animation: ef-scan 9s linear infinite;
+}
+
+@keyframes ef-scan {
+  0%   { background-position: 0 0, 0 -260px; }
+  100% { background-position: 0 0, 0 100vh; }
+}
+
+/* ── 2. 顶栏 ───────────────────────────────────────────────── */
+#top {
+  background: linear-gradient(180deg, #161a11 0%, #0d100b 100%) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: 0 2px 0 rgba(245, 227, 0, .09), 0 10px 24px rgba(0, 0, 0, .5);
+  position: relative;
+}
+/* 顶栏下缘警戒斜纹 */
+#top::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 3px;
+  background: var(--hazard);
+  opacity: .55;
+  pointer-events: none;
+}
+
+.brand .logo {
+  color: var(--accent) !important;
+  text-shadow: 0 0 14px rgba(245, 227, 0, .55) !important;
+}
+.brand b {
+  color: var(--txt) !important;
+  letter-spacing: 3px !important;
+}
+.brand .sub {
+  border-color: var(--line3) !important;
+  color: var(--dim) !important;
+  background: rgba(245, 227, 0, .04);
+}
+.brand .sub.solo { color: var(--accent) !important; border-color: rgba(245, 227, 0, .45) !important; }
+.brand .sub.multi { color: var(--accent-hi) !important; border-color: rgba(245, 227, 0, .6) !important; }
+
+.st label { color: var(--dim2) !important; letter-spacing: 1.5px !important; }
+.st b { color: var(--txt) !important; }
+.st b em { color: var(--accent) !important; }
+
+/* ── 3. 三栏骨架 ───────────────────────────────────────────── */
+main {
+  background: var(--line) !important;
+  gap: 1px;
+}
+/* 三栏内也铺一层等高线+网格，终端页看得到背景纹理 */
+.col {
+  background-color: var(--panel) !important;
+  background-image: var(--ef-contour), var(--ef-grid) !important;
+  background-size:
+    100% 100%, 100% 100%,
+    120px 120px, 120px 120px,
+    24px 24px, 24px 24px;
+  box-shadow: inset 0 1px 0 rgba(245, 227, 0, .04);
+}
+.col-info  { border-right: 1px solid var(--line); }
+.col-side  { border-left: 1px solid var(--line); }
+
+/* ── 4. 页签：终末地式直角标签条 ──────────────────────────── */
+.tabs {
+  background: var(--panel2) !important;
+  border-bottom: 1px solid var(--line) !important;
+  position: relative;
+}
+.tabs button {
+  color: var(--dim) !important;
+  letter-spacing: 1.5px;
+  border-bottom: 2px solid transparent !important;
+  position: relative;
+  transition: color .15s, background .15s;
+}
+.tabs button:hover {
+  color: var(--accent-hi) !important;
+  background: var(--accent-bg2);
+}
+.tabs button.on {
+  color: var(--accent) !important;
+  border-bottom-color: var(--accent) !important;
+  background: var(--accent-bg) !important;
+}
+/* 选中页签顶部小三角 */
+.tabs button.on::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--accent);
+}
+
+/* ── 5. 面板与卡片 ─────────────────────────────────────────── */
+.pane { background: transparent; }
+
+.card,
+.chart-wrap,
+.ticket,
+.qtable,
+.qtable.small {
+  background: var(--panel2) !important;
+  border-color: var(--line) !important;
+}
+.card { border-left: 2px solid var(--accent-dim) !important; }
+.cardhead { color: var(--dim) !important; letter-spacing: 2px !important; }
+
+/* ── 6. 表格 ───────────────────────────────────────────────── */
+.qtable th {
+  color: var(--dim2) !important;
+  border-bottom: 1px solid var(--line2) !important;
+  letter-spacing: 1.5px;
+  background: rgba(245, 227, 0, .03);
+}
+.qtable td { border-bottom-color: rgba(245, 227, 0, .06) !important; }
+.qtable tbody tr:hover { background: var(--accent-bg) !important; }
+.qtable tr.sel {
+  background: rgba(245, 227, 0, .13) !important;
+  box-shadow: inset 3px 0 0 var(--accent) !important;
+}
+.qtable td.fut { color: var(--accent) !important; }
+
+.held {
+  background: rgba(245, 227, 0, .16) !important;
+  color: var(--accent-hi) !important;
+  border: 1px solid rgba(245, 227, 0, .3);
+}
+
+/* ── 7. 按钮 ───────────────────────────────────────────────── */
+button, input, select, textarea {
+  font-family: var(--font-ui);
+}
+.tb,
+.back,
+.mini,
+.wide,
+.seg,
+.chip,
+.v15-b,
+.v16-btns button,
+.v17btn,
+.o18tab,
+.o18btn,
+.o18r,
+.pacebtn,
+.k193-chip,
+.rtbtn,
+.v11btns button,
+.v11row button,
+.v11form button,
+.v11ct button,
+.mbtns button,
+.mbtn,
+.buildrow button,
+.permrow button {
+  border-radius: 0 !important;
+  border-color: var(--line2) !important;
+  background: var(--panel2) !important;
+  color: var(--txt2) !important;
+}
+.tb:hover, .back:hover, .mini:hover, .wide:hover,
+.v15-b:hover, .v17btn:hover, .o18btn:hover, .o18tab:hover,
+.k193-chip:hover, .rtbtn:hover,
+.v11btns button:hover, .v11row button:hover, .v11form button:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background: var(--accent-bg) !important;
+}
+.mini.ghost, .wide.danger { color: var(--dim) !important; }
+.mini.ghost:hover { color: var(--txt) !important; border-color: var(--line3) !important; background: transparent !important; }
+
+/* 选中态按钮：黄底黑字（终末地官网核心交互） */
+.mktabs button.on,
+.o18tab.on,
+.o18r.on,
+.pacebtn.on,
+.k193-chip.on,
+.seg.on,
+.chip.on,
+.v11row button.on,
+.rtbtn.on {
+  background: var(--accent) !important;
+  color: #12140c !important;
+  border-color: var(--accent) !important;
+  font-weight: 600;
+}
+.seg.on, .seg[data-dir="-1"].on {
+  background: var(--accent) !important;
+  color: #12140c !important;
+  border-color: var(--accent) !important;
+}
+
+/* ── 8. 交易台 ─────────────────────────────────────────────── */
+.trow label, .row label { color: var(--dim) !important; }
+select, input[type="number"], input[type="text"], #ar-q, .qin, .num-in {
+  background: #0d100b !important;
+  border-color: var(--line2) !important;
+  color: var(--txt) !important;
+  border-radius: 0 !important;
+}
+select:focus, input:focus {
+  border-color: var(--accent) !important;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(245, 227, 0, .12);
+}
+.buy {
+  background: rgba(255, 95, 82, .14) !important;
+  border-color: rgba(255, 95, 82, .55) !important;
+  color: var(--up) !important;
+}
+.buy:hover { background: rgba(255, 95, 82, .26) !important; }
+.sell {
+  background: rgba(55, 214, 122, .12) !important;
+  border-color: rgba(55, 214, 122, .5) !important;
+  color: var(--down) !important;
+}
+.sell:hover { background: rgba(55, 214, 122, .22) !important; }
+
+/* ── 9. 情报流 / 新闻卡 ───────────────────────────────────── */
+.sechead {
+  color: var(--dim) !important;
+  border-bottom-color: var(--line2) !important;
+  letter-spacing: 2px !important;
+  position: relative;
+}
+.sechead::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -1px;
+  width: 34px; height: 2px;
+  background: var(--accent);
+}
+.sechead.warn { color: var(--accent) !important; border-bottom-color: rgba(245, 227, 0, .35) !important; }
+
+.news,
+.newscard {
+  background: var(--panel2) !important;
+  border-color: var(--line) !important;
+  border-left: 2px solid var(--line2) !important;
+}
+.news:hover, .newscard:hover {
+  border-left-color: var(--accent) !important;
+  background: var(--panel3) !important;
+}
+.news.istip { border-left-color: var(--accent) !important; background: rgba(245, 227, 0, .05) !important; }
+.nhead b { color: var(--txt) !important; }
+.nbody { color: var(--txt2) !important; }
+.nmeta .t { color: var(--accent) !important; }
+.verdict {
+  background: var(--accent-bg) !important;
+  color: var(--accent) !important;
+  border-left: 2px solid var(--accent);
+}
+
+.badge.pending { color: var(--accent) !important; border-color: rgba(245, 227, 0, .4) !important; }
+.badge.done   { color: var(--ok) !important; border-color: rgba(55, 214, 122, .4) !important; }
+.badge.tip    { color: var(--accent-hi) !important; border-color: rgba(245, 227, 0, .45) !important; }
+.badge.fake   { color: var(--dim2) !important; border-color: var(--line2) !important; }
+
+/* ── 10. 档案库 / 持仓 / 风控 ─────────────────────────────── */
+.arow {
+  background: var(--panel2) !important;
+  border-left-color: var(--line2) !important;
+}
+.arow .kk { background: var(--accent-bg) !important; color: var(--accent) !important; }
+.arow.trade { border-left-color: var(--up) !important; }
+.arow.audit { border-left-color: var(--bad) !important; }
+.arow.forecast { border-left-color: var(--gold) !important; }
+.tag { background: rgba(245, 227, 0, .08) !important; color: var(--dim) !important; }
+
+.crow, .lrow, .frow { border-bottom-color: rgba(245, 227, 0, .07) !important; }
+.frow { background: var(--panel2) !important; border-color: var(--line) !important; }
+.frow .mono { color: var(--accent) !important; }
+
+.track { background: #0d100b !important; }
+.track i { background: var(--ok) !important; }
+.track i.sus-warn { background: var(--accent) !important; }
+.track i.sus-bad { background: #ff8a4c !important; }
+.track i.sus-dead { background: var(--bad) !important; }
+.mk { background: rgba(245, 227, 0, .4) !important; }
+.scale { color: var(--dim2) !important; }
+.warnbox {
+  color: var(--accent) !important;
+  background: rgba(245, 227, 0, .08) !important;
+  border-color: rgba(245, 227, 0, .35) !important;
+}
+.scheme { background: #0d100b !important; border-color: var(--line2) !important; }
+.scheme.on {
+  border-color: var(--accent) !important;
+  background: var(--accent-bg) !important;
+}
+.scheme.on b { color: var(--accent) !important; }
+
+/* ── 11. 底栏与推进按钮 ───────────────────────────────────── */
+#bottom {
+  background: linear-gradient(0deg, #14180f 0%, #0c0f09 100%) !important;
+  border-top: 1px solid var(--line) !important;
+  position: relative;
+}
+#bottom::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: var(--hazard-thin);
+  opacity: .5;
+  pointer-events: none;
+}
+#btn-next {
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #12140c !important;
+  border-radius: 0 !important;
+  letter-spacing: 3px !important;
+  font-weight: 700 !important;
+}
+#btn-next:hover {
+  background: var(--accent-hi) !important;
+  box-shadow: 0 0 20px rgba(245, 227, 0, .35) !important;
+}
+#hint { color: var(--dim) !important; }
+
+/* ── 12. Toast / Modal ────────────────────────────────────── */
+.toast {
+  background: var(--panel3) !important;
+  border-color: var(--line3) !important;
+  color: var(--txt) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .6) !important;
+}
+.toast.ok { border-color: rgba(55, 214, 122, .6) !important; color: var(--ok) !important; }
+.toast.bad { border-color: rgba(255, 77, 77, .6) !important; color: var(--bad) !important; }
+
+#modal { background: rgba(6, 8, 5, .86) !important; }
+.mbox {
+  background: var(--panel2) !important;
+  border-color: var(--line3) !important;
+  border-top: 3px solid var(--accent) !important;
+}
+.mbox h2 { color: var(--dim) !important; letter-spacing: 4px !important; }
+.g-S { color: var(--gold) !important; }
+.g-A { color: var(--accent) !important; }
+.g-B { color: var(--ok) !important; }
+.g-D { color: var(--bad) !important; }
+
+/* ── 13. 滚动条 ───────────────────────────────────────────── */
+.pane::-webkit-scrollbar { width: 9px; }
+.pane::-webkit-scrollbar-track { background: #0d100b; }
+.pane::-webkit-scrollbar-thumb {
+  background: var(--line2);
+  border-radius: 0 !important;
+}
+.pane::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+/* ── 14. 选中态 ───────────────────────────────────────────── */
+::selection {
+  background: var(--accent);
+  color: #12140c;
+}
+
+/* ── 15. 状态圆点保留圆形（终末地官网例外） ───────────────── */
+#lab-bell .dot,
+.dot {
+  border-radius: 50% !important;
+}

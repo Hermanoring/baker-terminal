@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAKER TERMINAL｜泰拉 / 塔卫二联合交易终端</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="泰拉 / 塔卫二联合交易终端：期货、股票、基金与代币、跨期套利、经营产线、四币外汇、事件与新闻双轨、媒体立场漂移、季度报表。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BAKER">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#07090d; --panel:#0e131a; --panel2:#131a24; --line:#1c2532; --line2:#2a3648;
+    --txt:#c8d6e8; --dim:#6b7d94; --accent:#6ee7ff; --gold:#f5b842; --bad:#ff5c5c; --green:#5ad1a0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; min-height:100%; background:transparent;
+    color:var(--txt); font:14px/1.6 Consolas,"Cascadia Mono","JetBrains Mono",ui-monospace,monospace;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:28px 20px 40px;
+  }
+  header{text-align:center; margin-bottom:28px}
+  .mark{font-size:26px; color:var(--accent); text-shadow:0 0 20px rgba(110,231,255,.7)}
+  h1{margin:6px 0 2px; font-size:24px; letter-spacing:9px; font-weight:600}
+  .sub{margin:0; font-size:11px; letter-spacing:2px; color:var(--dim)}
+  .sub b{color:var(--accent); font-weight:400}
+
+  .modes{display:grid; grid-template-columns:1fr 1fr; gap:18px; width:min(1000px,100%)}
+  .mode{
+    position:relative; background:linear-gradient(160deg,#0f1620,#0a0f15); border:1px solid var(--line);
+    border-radius:8px; padding:20px 20px 16px; transition:.22s; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .mode:hover{border-color:var(--accent); box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(110,231,255,.25) inset}
+  .mode.complex:hover{border-color:var(--gold); box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(245,184,66,.3) inset}
+  .mode.lab:hover{border-color:#4a6b8a; box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(74,107,138,.3) inset}
+  .mode .tag{position:absolute; right:16px; top:8px; font-size:34px; color:rgba(255,255,255,.05); font-weight:bold}
+  .mode h2{margin:0 0 4px; font-size:16px; letter-spacing:2px}
+  .mode.simple h2{color:var(--accent)}
+  .mode.complex h2{color:var(--gold)}
+  .mode.lab h2{color:#9fb8d0}
+  .mode.v11block:hover{border-color:#5ee7e0; box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(94,231,224,.3) inset}
+  .mode.v11block h2{color:#9fe9e3}
+  .mode.v11block li b{color:#cfe0e6}
+  .lead{margin:0 0 10px; font-size:12px; color:#9aabc0; min-height:34px}
+  .mode ul{margin:0 0 14px; padding-left:16px; font-size:11.5px; color:var(--dim); line-height:1.8; flex:1}
+  .mode ul b{color:#c8d6e8; font-weight:600}
+  .mode ul .hot{color:var(--gold)}
+  .ents{display:flex; gap:10px}
+  .ent{
+    flex:1; text-align:center; text-decoration:none; color:#b9c8da; font-size:12px; letter-spacing:1px;
+    border:1px solid var(--line2); border-radius:6px; padding:9px 6px; transition:.18s;
+  }
+  .ent:hover{background:rgba(110,231,255,.08); border-color:var(--accent); color:#e6f7ff}
+  .ent.gold:hover{background:rgba(245,184,66,.09); border-color:var(--gold); color:#ffeec2}
+  .ent small{display:block; font-size:10px; color:#607286; letter-spacing:0; margin-top:2px}
+
+  .sys{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:min(1000px,100%); margin-top:24px}
+  .sys div{background:rgba(19,26,36,.6); border:1px solid var(--line); border-radius:6px; padding:12px}
+  .sys h3{margin:0 0 4px; font-size:11px; letter-spacing:2px; color:var(--dim); font-weight:400}
+  .sys p{margin:0; font-size:10.5px; color:#7f8ea4; line-height:1.7}
+  .sys b{color:var(--accent); font-weight:400}
+  .sys .gold b{color:var(--gold)}
+  .sys .lab b{color:#9fb8d0}
+
+  footer{margin-top:22px; font-size:10px; color:#4a5768; text-align:center; letter-spacing:1px}
+
+  @media (max-width:880px){
+    .modes{grid-template-columns:1fr}
+    .sys{grid-template-columns:1fr 1fr}
+    h1{letter-spacing:4px; font-size:19px}
+  }
+</style>
+  <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="ef-theme.css">
+<link rel="stylesheet" href="ef-theme2.css">
+<style>
+/* ── v19.19.0 开屏动画补全（与 app.html 同一套节奏，不改 ef-theme*.css 源文件）──
+   JS 侧 780-1950ms 就收尾，而 CSS 入场最长 2.75s，过去每次必砍尾；
+   这里把入场压到 ~1.0s 并改成渐隐收尾：播得完整、可跳过、跳过后不回流也不挡点击。 */
+#ef-boot{pointer-events:auto}
+#ef-boot .ef-boot-grid{animation-duration:.62s}
+#ef-boot .ef-boot-stripe,#ef-boot .ef-boot-stripe-b{animation-duration:.46s}
+#ef-boot .ef-boot-hex{animation-duration:6s}
+#ef-boot .ef-boot-mark{animation-duration:.94s}
+#ef-boot .ef-boot-title{animation-duration:.72s}
+#ef-boot .ef-boot-sub{animation-duration:.72s;animation-delay:.08s}
+#ef-boot .ef-boot-bar{animation-duration:.6s;animation-delay:.12s}
+#ef-boot .ef-boot-bar i{animation-duration:.86s;animation-delay:.12s}
+#ef-boot .ef-boot-pct{animation-duration:.6s;animation-delay:.16s}
+#ef-boot .ef-boot-log{animation-duration:.56s;animation-delay:.24s}
+#ef-boot{transition:opacity .44s ease}
+#ef-boot.ef-boot-fin,#ef-boot.ef-boot-done{display:flex!important;opacity:0!important;pointer-events:none!important}
+</style>
+</head>
+<body>
+  <header>
+    <div class="mark">◈</div>
+    <h1>BAKER TERMINAL</h1>
+    <p class="sub">与式原型 v19.19.0 · 泰拉 / 塔卫二联合交易终端 · <b>剧情模式 2.0</b> · 五幕六结局 · 15 张 CG 沉浸演出 · 终端美术层 · 分支隐藏数值 · 选择真落单 · 多视图 · 媒体生态 · 双轨世界 · 季度报表 · 百科信息库 · 可存档</p>
+  </header>
+
+  <section class="modes">
+    <div class="mode simple">
+      <div class="tag">01</div>
+      <h2>简易模式 · 期货与信息传导</h2>
+      <p class="lead">v2 / v3 的完整交易体验：情报驱动、真假难辨、档案留痕。</p>
+      <ul>
+        <li>8 个品种 × 3 档交割，<b>消息决定走势</b></li>
+        <li>7 家信源、28 类事件模板，<b>每局随机</b></li>
+        <li>四档核实只给概率，<b>越查越贵、越多越可疑</b></li>
+        <li>公司股票、渠道档位、监察与档案库</li>
+        <li class="hot">不含：央行利率、需求大宗、套利、融资融券、账本</li>
+      </ul>
+      <div class="ents">
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo">单人 · 剧情<small>事件 ×1.6</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=multi">多人 · 席位<small>成交推动价格</small></a>
+      </div>
+    </div>
+
+    <div class="mode complex">
+      <div class="tag">02</div>
+      <h2>复杂模式 · 全市场机制</h2>
+      <p class="lead">价格背后是一整条价值传导链：从央行利率到库存、到盘口。</p>
+      <ul>
+        <li><b>央行与宏观</b>：政策利率、信用利差、CPI、PMI、流动性，议息日与数据日真会动</li>
+        <li><b>价值传导链</b>：利率 → 贴现率 → 估值 → 基差 → 现货中枢，逐层可查</li>
+        <li><b>市场需求</b>：需求指数 × 库存 × 库销比，决定现货的中枢漂移</li>
+        <li><b>大宗交易</b>：产业资本增减持、基金调仓、清算盘，折价接货 / 溢价出货</li>
+        <li><b>跨期套利</b>：D10/D20 价差与历史分位，正套反套，保证金打 45%</li>
+        <li><b>融资融券</b>：额度、利息、担保比例 150/130/110%，会真的强平</li>
+        <li><b>账本</b>：已实现 / 浮动 / 手续费 / 利息 / 税费，逐项可查</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo">单人 · 剧情<small>全机制</small></a>
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=multi">多人 · 席位<small>全机制 + 对手盘</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#525a41;background:linear-gradient(120deg,rgba(245,227,0,.08),transparent 60%)">
+      <div class="tag">剧情</div>
+      <h2>剧情模式 · 龙门残卷 <span style="color:#f5e300;font-size:12px;border:1px solid #6b6400;padding:1px 8px;vertical-align:2px">独立入口</span></h2>
+      <p class="lead">与自由模式、无限模式完全分离：独立存档、独立开场、独立叙事引擎。第一章从「账上只有五万龙门币」开始，剧情事件会真实冲击盘面——文本里的每一个数字都取自你的真实账户。</p>
+      <div class="ents">
+        <a class="ent" style="border-color:#a89c00;color:#fff45c;background:linear-gradient(180deg,rgba(245,227,0,.14),rgba(245,227,0,.02))" href="story.html">进入剧情模式<small>独立存档 · 五万起步 · 2.0 稳定线</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#f5e300;background:linear-gradient(120deg,rgba(245,227,0,.12),transparent 62%)">
+      <div class="tag">正式</div>
+      <h2>自由模式 · 正式入口 <span style="color:#7fe0b0;font-size:12px;border:1px solid #2f5a3d;padding:1px 8px;vertical-align:2px">v19 稳定线</span></h2>
+      <p class="lead">这里是自由模式的正式入口，与大厅版本卡不同：版本卡是「这一版改了什么」，这里是「现在玩哪一版」。入口固定跟随 19.x 稳定线（当前 19.18.2），存档命名空间固定在 <code>baker.v19…</code>，换补丁版不丢档。</p>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19">复杂 · 单人<small>全机制 · 正式线</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=multi&amp;v=19">复杂 · 多人<small>多席位</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19">沉浸 · 单人<small>全屏 · 强提示</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo&amp;v=19">简易 · 单人<small>入门</small></a>
+      </div>
+      <p class="lead" style="margin-top:10px;font-size:12px;color:#8b8979">发版规则：新版本先在大厅列表增加版本卡；稳定实装后，再把两个模式的「正式入口」回写到该稳定线（剧情 → <code>story.html</code> 的 2.0 卡，自由 → 本卡 <code>v=19</code>）。</p>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode lab" style="border-color:#3c4230">
+      <div class="tag">03</div>
+      <h2>正式版 v9 · 经营 / 外汇 / 沉浸</h2>
+      <p class="lead">把「信息 → 价格 → 生产 → 资金 → 再回信息」串成闭环：产线出货压价、压价决定利润，设施扩张与派息会反过来变成市场新闻；外汇与基金拉宽资金出口；沉浸模式让你以终末地工业管理员的身份看盘、建厂、调杠杆。</p>
+      <ul>
+        <li><b>运营操作</b>：资金杠杆 0.5–2.0×、产能利用率 60–115%、销售模式（随行就市 / 囤货待涨 / 长协锁价）、宣布派息</li>
+        <li><b>供给进价格</b>：每条产线有市场容量与建造工期，出货越多出厂价越低，价格又反过来决定这条产线赚不赚钱</li>
+        <li><b>外汇 · 四币</b>：龙门币 / 折金票 / 谷地调度券 / 武陵调度券，现汇买卖与三角套利，折金票盯需求、调度券盯工业景气与季节</li>
+        <li><b>基金 · 代币</b>：4 只净值型基金跟随成分实时估值，可申购赎回；3 种 PoW 币 24/7 报价、无涨跌停、保证金 50%</li>
+        <li><b>沉浸模式</b>：顶部「沉浸」按钮，身份变成终末地工业的塔卫二区管理员，经营页出现办公室与手下汇报</li>
+        <li><b>提醒中心</b>：新闻落地/证伪、大宗挂盘、追保强平、监察立案、交易日结算，以及关注对象的浮动提醒</li>
+        <li class="hot">全部与交易、信息共用同一个资金库、世界观与存档</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1">沉浸 · 管理员<small>终末地工业视角</small></a>
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=multi">复杂 · 多人<small>经营 + 基金 + 席位</small></a>
+        <a class="ent" style="border-color:#4a5138" href="app.html?mode=complex&amp;seat=solo&amp;rt=1">实时 · 实验<small>1 日 = 8 tick</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v11block" style="border-color:#4a5138">
+      <div class="tag">04</div>
+      <h2>v11 · 双轨世界 / 事件与新闻分家</h2>
+      <p class="lead">把「事实」和「说法」拆成两条轨：事件轨在地下真实改动供需与真值，看不见；新闻轨在地面上滞后播报，看得见、会撒谎。价格先被情绪推着走，最后被事实拽回来。</p>
+      <ul>
+        <li><b>事件轨（隐形）</b>：12 类底层事件（矿脉衰竭、航道封锁、军方大单、产线事故、天灾、关税…）改动库存 / 需求 / 产能 / 真值，<b>完全不碰情绪</b>，只以「库存偏紧 / 到港拥堵 / 询价电话变多」这类定性信号露头</li>
+        <li><b>新闻轨（显性）</b>：事件发生后 1–3 回合才见报，同一事件会裂成 <b>多视角</b>报道——产业视角 / 机构视角 / 多头叙事 / 空中叙事 / 监管口径 / 民间传闻 / 黑市口吻</li>
+        <li><b>真假按占比</b>：每篇报道按信源抽「准确 / 失真 / 反向 / 无中生有」，假新闻没有底层事件，但照样推情绪；被证伪时情绪回撤，长期还是回到事实</li>
+        <li><b>经营深化</b>：设施耐久会衰减、低于 38% 可能停机；自动化降人力、品质提售价；仓储扩容与超仓折价；士气影响产能；长期供货协议锁价 +4.5%、违约罚 12%</li>
+        <li class="hot">世界线面板只给线索，不给方向——要自己把「库存紧 + 产能降 + 同向报道」拼成结论</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo">单人 · 剧情<small>双轨 + 全机制</small></a>
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=multi">多人 · 席位<small>双轨 + 对手盘</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo">简易 · 单人<small>只看交易与情报</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v12block" style="border-color:#3c4230">
+      <div class="tag">05</div>
+      <h2>v12 · 媒体立场 / 跨资产 / 季报</h2>
+      <p class="lead">报道不再只由「信源代码」决定真假，而是由这家媒体此刻的立场决定：连中会涨信任，连错会塌，长久只报一边就会偏，越偏越不准。</p>
+      <ul>
+        <li><b>立场漂移（核心）</b>：7 家媒体各有 <b>信任度 / 口径偏向 / 严谨度 / 抢稿率</b>，每次落地按对错改写；
+          <b>连续命中</b>会放大信任增益、<b>连续失手</b>放大损失，口径偏向按 <code>bias*0.94 + 方向*0.03</code> 逐回合回归</li>
+        <li><b>信源不是常量</b>：准确性 = 信任度 + 严谨度 − 抢稿率 的组合，同一家媒体会从「建制派 信任 71」慢慢塌成「快讯流 信任 44」</li>
+        <li><b>拉黑要付代价</b>：最多屏蔽 2 家；被屏蔽的媒体如果报对了，监察会记你一笔「选择性失明」（监察 +6）</li>
+        <li><b>事件跨资产</b>：隐形事件除了改商品，还会按 <b>公司关联品种 / 外汇篮子权重 / 代币权重</b> 传导到股票情绪、汇率与代币，舆论面板下有「跨资产传导」流水</li>
+        <li><b>L1 正文生成</b>：同一事件裂成不同视角报道时，标题与正文用本地语料现场拼装，<b>同事件不同措辞</b>，不依赖任何模型</li>
+        <li><b>季度报表</b>：每 10 回合结算一季，公司面板给出 <b>营收 / 净利 / EPS / 同比 / 评级</b> 与最近几季汇总，并推一条财报新闻</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo">单人 · 剧情<small>v12 全机制</small></a>
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=multi">多人 · 席位<small>v12 + 对手盘</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo">简易 · 单人<small>只看交易与情报</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode cxblock" style="border-color:#4a5138">
+      <div class="tag">06</div>
+      <h2>百科信息库 · CODEX</h2>
+      <p class="lead">90 条可检索词条：8 家公司、8 个品种、4 币 3 代币、世界观名词、20 条金融术语、18 个英文缩写、14 条游戏机制。每条都写明「释义」和「在本作里怎么起作用」。</p>
+      <ul>
+        <li><b>能搜</b>：公司名 / 中文 / 英文 / 缩写 / 标签 / 正文全文，支持多关键词，右键词条标签还能串联反查</li>
+        <li><b>说清楚</b>：比如 <b>PE</b>、<b>基差</b>、<b>维持担保比例</b>、<b>O.M.V.</b>，从定义到本作里的具体数值一起给</li>
+        <li><b>可追溯</b>：世界观与商品词条标了 PRTS / 萌娘 / 灰机 / 维基的出处；纯自创规则会注明「本作自创」</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="codex.html">打开百科<small>90 条 · 支持 Ctrl+K</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#525a41">
+      <div class="tag">07</div>
+      <h2>v14 · 稳定与可玩性</h2>
+      <p class="lead">这一版不加新玩法，专门解决「第一次打开不知道干嘛」和「手忙脚乱」：五步新手任务链、全套键盘操作、结算摘要卡、推进幂等加锁，以及第二轮数值平衡。</p>
+      <ul>
+        <li><b>新手任务链</b>：看一条情报 → 核实 → 开一单 → 平仓 → 看一眼账本，左上角实时打勾，可关闭</li>
+        <li><b>键盘全通</b>：<b>N</b> 推进、<b>B/S</b> 买/卖、<b>V</b> 核实、<b>[ ]</b> 上一条/下一条、<b>X</b> 平仓、<b>1–6</b> 切页签、<b>?</b> 查看全部快捷键</li>
+        <li><b>结算摘要</b>：每回合推进后底部给出净值变化、证实/证伪数量、新情报条数，点一下收起</li>
+        <li><b>防重复结算</b>：推进带锁与幂等校验，重复点击不会多跑一回合；金标回归扩到 20 种子 × 3 模式 × 30 回合</li>
+        <li><b>平衡第二轮</b>：设施回本 10–18 天、累进税 5/9/13%、核实费用斜率更陡</li>
+      </ul>
+      <div class="ents">
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo">复杂 · 单人<small>推荐首次体验</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=multi">复杂 · 多人<small>v14 + 对手盘</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo">简易 · 单人<small>只看交易与情报</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#3c4230">
+      <div class="tag">08</div>
+      <h2>v15 · 金融深化</h2>
+      <p class="lead">把「一个价格」拆成四条可交易的价格线：现货、期货、期权、指数，再加一条资金价格。信息第一次能真正变现——不是猜涨跌，而是猜波动、猜时间、猜事实。</p>
+      <ul>
+        <li><b>期权</b>：Black-76 + 波动率微笑，3 个标的 × 3 个到期 × 5 档行权价；买方付权利金，卖方收权利金并占保证金，到期现金结算</li>
+        <li><b>泰拉指数期货</b>：以 8 品种加权指数为标的，乘数 50、保证金 12%，给组合买一份 β 保险</li>
+        <li><b>隔夜回购</b>：利率 = 政策利率 + 0.9 点 + 流动性修正，借多少吃多少利息，杠杆不再免费</li>
+        <li><b>公司行动</b>：分红、1:2 / 1:3 拆股、10 配 3 增发，价格与每股指标同步重算，并生成一条已落地新闻</li>
+        <li><b>ETF 申赎套利</b>：赤金 40% / 折光棱晶 30% / 铸铁 30%，溢价在 ±3% 内回归，低吸高抛赚折溢价</li>
+        <li><b>财报电话会</b>：每 10 回合一次，管理层口径与下季实际 EPS 的落差会改写股价并生成「口径核对」新闻</li>
+      </ul>
+      <div class="ents">
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo">复杂 · 单人<small>全机制</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=multi">复杂 · 多人<small>全机制 + 对手盘</small></a>
+        <a class="ent gold" href="docs/v15-金融深化.md">实现说明<small>公式与改动清单</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v16block" style="border-color:#6b6400">
+      <div class="tag">09</div>
+      <h2>v16 · 资金面 / 事件合约 / 公司主体</h2>
+      <p class="lead">把「借钱」和「公司」这两件最不性感、却最决定生死的事做进来：杠杆不再免费，公司要先注册、能亏、能还不上钱；再给新闻本身开一个盘口。</p>
+      <ul>
+        <li><b>资金面</b>：政策利率 = 基准 + 通胀 + 信用利差；隔夜融资额有额度、按日计息，<b>每个回合结算日自动计提</b>；借多了会被追保</li>
+        <li><b>事件合约</b>：把「这条新闻会不会成真」当二元期权买卖。现价 = 市场概率 × 100，发生付 100、不发生付 0；你可以买「会发生」也可以买「不会发生」，到期按最后概率结算</li>
+        <li><b>加密频道</b>：L1–L4 四档监听，越贵越准、越早，但<b>监听会涨监察值</b>；听错的消息也会把你带进沟里（记「失手」）</li>
+        <li><b>组合风险</b>：β、杠杆、总敞口、保证金占用、VaR(95%,日)、最大回撤、隔夜资金成本，按期货 / 股票 / 期权 / 指数 / ETF / 事件分账</li>
+        <li><b>公司主体</b>：普通模式开局<b>没有经营</b>，要先花注册资本注册公司（8 个方向：装备制造 / 源石精炼 / 物流 / 金融 / 数据 / 军工 / 农业 / 服务），才有产线、招标、研发与账本</li>
+        <li><b>经营线三件</b>：物流路线（常规 / 加急 1.6 倍成本 0.7 倍时间 / 大宗 0.7 倍成本 1.5 倍时间）、工艺研发（每级 ¥2 万，降本＋提价）、招标接单（提前锁价，逾期违约扣信用）</li>
+        <li><b>账本</b>：每一笔都有科目、金额、原因，能导出；<b>沉浸模式</b>默认以「终末地工业·塔卫二分部」开局，直接有营业线与账本</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo">单人 · 剧情<small>注册公司 + 全机制</small></a>
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=multi">多人 · 席位<small>公司 + 对手盘</small></a>
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1">沉浸 · 终末地<small>分部账本</small></a>
+        <a class="ent" href="docs/v16-资金面与公司主体.md">实现说明<small>公式与改动清单</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v17block" style="border-color:#3c4230">
+      <div class="tag">10</div>
+      <h2>v17 · 世界与叙事 / 无限回合</h2>
+      <p class="lead">把「谁在说话」做进价格：同一条消息由不同记者、不同信源、经过不同转载链传出来，可信度完全不一样；媒体可以被收买，也会留下把柄。游戏改成无限回合，每 50 回合季度结算并自动存档。</p>
+      <ul>
+        <li><b>信源家族树</b>：一条新闻会援引别家稿件，<b>源头可信度决定全链</b>；转载一次可信度打折，标题还会被改得更有噱头</li>
+        <li><b>记者 / 编辑人设</b>：同一家报社里，老记者更稳、新人更飘；每人有自己的条线与立场，稿件署名不同，口径就不同</li>
+        <li><b>媒体可被收买</b>：第 30 回合解锁，花钱让某家媒体下一个阶段偏向你的方向；代价是监察值，以及<b>被写成把柄</b>的概率</li>
+        <li><b>剧情五章</b>：灰烬与账本 → 航道收紧 → 审计季 → 塔卫二分裂 → 无声的庄家，随回合推进，并给世界施加轻微的宏观扰动</li>
+        <li><b>无限回合</b>：没有强制结束，<b>每 50 回合季度结算 + 自动存档</b>，结算完接着玩</li>
+        <li><b>首启新手引导</b>：设备里没有存档时自动开始，14 步逐模块介绍术语与「看信息判走向」的四步逻辑，右上角 ? 可随时重看</li>
+        <li><b>移动端</b>：推进回合固定在底部栏，右侧上下键移除，大厅顶部不再被裁切</li>
+      </ul>
+      <div class="ents">
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;imm=1">沉浸 · 终末地<small>推荐：看剧情</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo">单人 · 剧情<small>完整机制</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo">简易 · 单人<small>只要交易</small></a>
+        <a class="ent gold" href="docs/v17-世界与叙事.md">实现说明<small>公式与改动清单</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v18block" style="border-color:#4a5138">
+      <div class="tag">11</div>
+      <h2>v18 · 媒体生态 2.0 / 信息分层</h2>
+      <p class="lead">新闻不再是「一条带可信度的消息」，而是<b>一家机构、一个记者、一种类型</b>的稿件。同一件事，不同版面会说出不同的话：通讯社只报事实，财经媒体敢下判断，自媒体全是传闻。</p>
+      <ul>
+        <li><b>12 家媒体</b>：通讯社 / 机构内刊 / 财经 / 综合 / 地下，各有口径线、准确率、传播半径与抢稿率；新增龙门晚报、塔卫二地方台、星火财经周刊、维多利亚工业观察、晒网自媒体</li>
+        <li><b>口径会漂移</b>：连报连中就越发大胆，连错就慢慢收口，长期向自己的基线回归，但不会回到原位；被反复打假会彻底掉档</li>
+        <li><b>四类稿</b>：事实 / 判断 / 预测 / 传闻。事实型正文里一旦出现「预计、利好、目标价」这类判断词，<b>自动降级为判断稿</b>并记一笔</li>
+        <li><b>28 名记者</b>：性格、准确率、偏好条线各不相同，名人出镜率更高；稿件署名不同，口径也就不同</li>
+        <li><b>转载链</b>：传播半径够大的机构会把稿子搬走，标题被改得更像标题党，可信度打折</li>
+        <li><b>公开打假</b>：点出一篇假稿，那家机构的准确率与口径一起下调、记恨你，进出打假台账</li>
+        <li><b>版面节奏</b>：紧凑 6 篇 / 标准 3 篇 / 从容 1 篇每回合，只改信息密度，不改数值</li>
+      </ul>
+      <div class="ents">
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;v=18">复杂 · 单人<small>全机制 + 媒体生态</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=18">沉浸 · 终末地<small>推荐：看稿子</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo&amp;v=18">简易 · 单人<small>只要交易</small></a>
+        <a class="ent gold" href="docs/v18-媒体生态2.0.md">实现说明<small>参数表与接口</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v18block" style="border-color:#525a41">
+      <div class="tag">12</div>
+      <h2>v18.2 · 实时浮动 / 四难度 <span style="color:#f5e300">实验</span></h2>
+      <p class="lead">时间不再由你一下一下点：它会自己走。<b>开始 / 暂停 / 1×–8× 倍速</b>，行情在两次思考之间就换了价。四个难度把「教学、盈亏倍率、监察阈值」一起改写，各自独立存档，<b>不与 v18 入口重叠</b>。</p>
+      <ul>
+        <li><b>实时浮动</b>：1 天 = 8 时，默认 5 秒/时；开局暂停，点「▶ 开始」后自动推进，日终自动存档</li>
+        <li><b>管理员</b>：盈利 ×1.25 / 亏损 ×0.6 / 监察放宽 80% / 完整 13 步教学 + 词条全解 —— 给第一次接触金融市场的人</li>
+        <li><b>纳斯达克</b>：标准参数 / 8 步核心教学 / 术语一句话速查</li>
+        <li><b>大 A</b>：盈利 ×0.85 / 亏损 ×1.2 / 监察收紧 45% / 只留 5 步基础操作</li>
+        <li><b>面对现实</b>：时间流动<b>无法暂停</b>，只能选倍速；盈利 ×0.9 / 亏损 ×1.15</li>
+        <li><b>独立命名空间</b>：存档键带难度，切换难度等于换一个存档区，互不覆盖</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=182&amp;rt=1">开始 · 选难度<small>推荐先玩管理员</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo&amp;v=182&amp;rt=1">简易 · 实时<small>只要交易与情报</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=multi&amp;v=182&amp;rt=1">多人 · 实时<small>对手盘</small></a>
+        <a class="ent" href="docs/v18.2-实时浮动与难度.md">实现说明<small>参数与接口</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode v183block" style="border-color:#4a5138">
+      <div class="tag">13</div>
+      <h2>v18.3 · 运营板块 <span style="color:#37d67a">实装</span></h2>
+      <p class="lead">把「经营」从一堆按钮变成一本能对账的账：<b>采购 → 排产 → 质检 → 入库 → 发运 → 交付 → 维护 → 人力</b>，八步日结，每一步都留下收入/支出两列。物流路线、研发项目、内部审计、6 回合只读推演各自独立可查；整层可随时关闭，不改变原有经营数值。</p>
+      <ul>
+        <li><b>八步日结</b>：每回合展开为 8 个环节，钱从哪来、花在哪一步、哪条线在亏，一眼看到</li>
+        <li><b>四条物流线</b>：常规 / 加急 / 大宗班列（30 起运）/ 保税仓，费率、时效、事故率各不相同</li>
+        <li><b>研发</b>：10 个项目（5 个品类 + 全线 QC / 物流 / 电力 / 安全 / 清洁），最多同时 3 个，完成后永久生效</li>
+        <li><b>推演</b>：对任意产线做 6 回合只读投影（耐久、产量、spot、理论价、价格压力、对冲缺口），不写存档</li>
+        <li><b>合规</b>：合规分 = 可疑度加权，内部审计可降可疑度；劳资事件会临时压低产出与士气</li>
+        <li><b>可关闭</b>：<code>ops18Enabled(false)</code> 随时停用新层，原「经营·产线」数值不变</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=183&amp;rt=1">开始 · 运营实装<small>推荐：公司 + 产线 + 交易一起玩</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo&amp;v=183">简易 · 运营<small>只做产品线</small></a>
+        <a class="ent" href="docs/v18.3-运营板块.md">实现说明<small>公式、字段与测试</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#525a41">
+      <div class="tag">14</div>
+      <h2>v18.4 · 运营补全：合同 · 品牌 · 城市 <span style="color:#f5e300">实装</span></h2>
+      <p class="lead">把「卖货」拆成<b>合同板 + 品牌 + 8 城 24 线 + 四条渠道</b>：每回合三份报价，签了由长协系统自动交付、违约照样罚；履约养品牌，品牌换溢价与渠道准入；产线可以落在不同城市，运费、风险、需求各不相同。整层仍挂在八步日结之后，不覆盖原经营数值。</p>
+      <ul>
+        <li><b>合同板</b>：每回合 3 份报价（品类/每回合量/单价/期限/渠道/城市），溢价随品牌与现货浮动，3 回合过期；签约复用 engine11 长协交付</li>
+        <li><b>品牌</b>：履约 +0.8/单、违约 −3/单，营销一次 +6；品牌越高报价溢价越高，出口需 15、零售需 30</li>
+        <li><b>8 城 24 线</b>：龙门 / 维多利亚 / 乌萨斯 / 莱塔尼亚 / 叙拉古 / 炎 / 东 / 谢拉格，每城常规 / 加急 / 大宗三条线</li>
+        <li><b>区域风险</b>：高风险城市会触发额外事故赔付，按货值 2% 计，每回合最多 2 起</li>
+        <li><b>渠道</b>：直销 / 批发 / 出口 / 零售，单价、需求量、运费系数各不相同，品牌不够开不了</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=184&amp;rt=1">开始 · 合同与城市<small>推荐：先签一份合同再排产</small></a>
+        <a class="ent" href="app.html?mode=simple&amp;seat=solo&amp;v=184">简易 · 运营补全<small>只做产品线与合同</small></a>
+        <a class="ent" href="docs/v18.4-运营补全.md">实现说明<small>合同/品牌/城市/渠道公式</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#4a5138">
+      <div class="tag">15</div>
+      <h2>v18.5 · 剧情模式 · 现货 · K 线 · 金融生态 <span style="color:#f5e300">实装</span></h2>
+      <p class="lead">四条线同时落地：<b>剧情模式独立入口</b>（开局严格 5 万、事件改写行情、场景选项）；<b>现货交易</b>（12 种贵金属/材料实物库存，可自用可转产线）；<b>行情 K 线</b>（自动倍速→周期，拖动回看全部历史）；<b>金融订单簿引擎</b>（28 品种双边 10 档、自动撮合、媒体情绪驱动资金流、日终 ≤2% 回写官方价）。</p>
+      <ul>
+        <li><b>剧情独立</b>：story.html 入口，存档命名空间 <code>baker.v18s.*</code>，与自由模式互不覆盖；3 章 9 场，开局资金严格 50000</li>
+        <li><b>数据贴合文本</b>：场景 shock 改商品真值/股票情绪，正文里的价格与账户数字实时取自引擎</li>
+        <li><b>现货</b>：赤金条/源石结晶/聚合剂/工业结晶等 12 种，价格锚定期货现价；库存计入仓位额度，可一键转产线原料</li>
+        <li><b>K 线</b>：5 品种 × 5 周期（1m/5m/15m/1H/4H），倍速自动切周期，滚轮缩放、拖动平移，2 倍多为分钟级、6 倍为小时级</li>
+        <li><b>订单簿</b>：期货/股票/现货共 28 品种，吃单消耗档位推中价，大额成交会被媒体写成盘面新闻，情绪再反哺盘口</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="story.html">剧情模式 · 独立入口<small>推荐：先从「账上的五万」开始</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;v=185&amp;rt=1">开始 · 金融生态<small>现货/交易所/K线一起看</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;v=185&amp;rt=1&amp;tab=spot">直接看现货<small>12 种实物库存</small></a>
+        <a class="ent" href="docs/v18.5-剧情现货与金融生态.md">实现说明<small>剧情引擎/现货/K线/订单簿公式</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#3c4230">
+      <div class="tag">16</div>
+      <h2>v19.1 · 城市经济 + 行情引擎 <span style="color:#f5b842">实验</span></h2>
+      <p class="lead">城市不再只是四个系数：<b>8 座城市</b>各有需求指数、港口与风险；进货会被本地需求消化，消化不完就拥堵、进仓收费，囤货有仓储费，港口会停航，货损可投保。</p>
+      <ul>
+        <li><b>需求指数</b>：品牌拉动、库存压制、停港惩罚，0.45–1.85 区间漂移，决定每回合能吃掉多少货</li>
+        <li><b>拥堵与仓储</b>：未被吸收的进货产生拥堵费；超免费仓容按单位收仓储费</li>
+        <li><b>保险</b>：按在库货值 0.8%/回合计费，货损自担从 100% 降到 28%</li>
+        <li><b>港口事件</b>：港口城市每回合 4.5% 概率停航 2–4 回合，停航期需求打 42 折</li>
+        <li><b>完全隔离</b>：只在 <code>?v=19</code> 入口启用，其他版本不受影响，存档走 <code>baker.v19.*</code></li>
+      <li><b>v19.1 行情引擎</b>：游戏分钟时间轴（1 天 480 分钟）、倍速自动切 1m/5m/15m/1H/4H、拖动平移看全部历史、悬停读数</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19&amp;rt=1">开始 · 城市经济<small>左栏「城市」页看 8 城状态</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;v=19&amp;rt=1&amp;tab=city">直接看城市<small>需求/拥堵/库存/投保</small></a>
+        <a class="ent" href="docs/v19.1-行情引擎.md">实现说明<small>需求曲线/拥堵/仓储/保险/港口公式</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#4a5138">
+      <div class="tag">17</div>
+      <h2>v19.2 · 撮合 2.0 <span style="color:#f5e300">实装</span></h2>
+      <p class="lead">价格不再是你点出来的一个数：有<b>买一卖一与五档盘口</b>，有排队，有成交回报。市价单按盘口逐档吃，限价单挂上去等对手盘，撤单要自己动手。</p>
+      <ul>
+        <li><b>28 品种订单簿</b>：期货 8、股票 8、现货 12，各自独立盘口，价差随流动性变化</li>
+        <li><b>逐档成交</b>：一笔委托可能拆成多笔成交，成交价从最优档开始吃，滑点看得见</li>
+        <li><b>挂单与回报</b>：限价单在「在挂 / 未成交 / 回报」三栏里逐条记录，可撤单</li>
+        <li><b>入口</b>：左栏「交易所」页顶部的「撮合 2.0」卡片</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19&amp;rt=1&amp;tab=fx">开始 · 撮合 2.0<small>左栏「交易所」页看盘口</small></a>
+        <a class="ent" href="docs/v19.2-撮合2.0.md">实现说明<small>盘口 / 成交 / 回报接口</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#4a5138">
+      <div class="tag">18</div>
+      <h2>v19.3 · 行情引擎 v2 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">K 线重做：底层固定 <b>1 分钟</b>蜡烛，<b>八档周期</b>全从同一批数据聚合，分与时终于分开；噪声随真实行情缩放，不再满屏毛刺。</p>
+      <ul>
+        <li><b>八档周期</b>：1m / 5m / 15m / 30m / 1H / 2H / 4H / 1D，日内分桶聚合，量能守恒</li>
+        <li><b>双视图</b>：K 线（蜡烛 + MA5/10/20 + 成交量）与分时（折线 + 面积 + 昨收虚线）</li>
+        <li><b>两种推进并存</b>：底栏「手动 / 时间流动」随时切换，1×–8× 倍速、暂停、跳到日终，推进按钮始终在</li>
+        <li><b>修掉两个老问题</b>：K 线面板不再被每回合重绘冲掉；安卓跳回合不再自动上滑版面</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19&amp;rt=1&amp;tab=kline">开始 · 行情引擎 v2<small>左栏「行情」页看八档周期</small></a>
+        <a class="ent" href="docs/v19.3-行情引擎.md">实现说明<small>聚合 / 噪声 / 时间流动 / 接口</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#4a3b1e">
+      <div class="tag">19</div>
+      <h2>v19.5 · 情报资产 <span style="color:#f5b842">实装</span></h2>
+      <p class="lead">信息第一次变成<b>可以买、可以存、可以追责</b>的东西。有人在货架上把消息卖给你，你把它放进卷宗；你带着卷宗去交易，税率跟着变——因为你在明处，知道了就得付代价。</p>
+      <ul>
+        <li><b>情报货架</b>：传闻 / 数据 / 账目 / 关系 四类，越准越贵；假的也会卖给你，而且方向是反的</li>
+        <li><b>卷宗</b>：买到的、已证实/已证伪的新闻自动归档，按主题筛（产能/物流/库存/需求/监管/公司/关系/资金）</li>
+        <li><b>分析师</b>：技术派 / 基本面派 / 内部派，各自在不同行情下准；订阅后每回合出一条带概率的预测，三回合后结算，命中率滚动计</li>
+        <li><b>信息税</b>：持仓越集中、卷宗越薄，交易附加费越高（最高 +0.15%）；近期买卖过情报可抵一部分</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19&amp;rt=1&amp;tab=intel">开始 · 情报资产<small>左栏「情报」页：货架 / 分析师 / 卷宗</small></a>
+        <a class="ent" href="docs/v19.5-情报资产.md">实现说明<small>货架定价 / 学派加成 / 信息税公式</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#3f4a2e">
+      <div class="tag">20</div>
+      <h2>v19.6 · 商会 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">价格可以谈，承诺要兑现。交易所里你是价格接受者，商会里你可以<b>出价</b>——但每一次压价都会被记在对方的账上。</p>
+      <ul>
+        <li><b>场外远期</b>：对方报一个价，你可以还价，最多谈三次；谈成即锁价，8 回合后按现货差额结算，只动现金</li>
+        <li><b>交付合同</b>：先签合同锁销路，付 10% 定金，到期须备货按现货交付；备不出货就是违约</li>
+        <li><b>声誉</b>：履约 +3、违约 −8；名声影响议价让步幅度与合同定金比例</li>
+        <li><b>让步账本</b>：压价会被记账，同一家累计三次，它下次报价直接上浮 2%</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19&amp;rt=1&amp;tab=mch">开始 · 商会<small>左栏「商会」页：报价 / 合同 / 声望</small></a>
+        <a class="ent" href="docs/v19.6-商会.md">实现说明<small>议价概率 / 结算公式 / 声誉</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#3f4a2e">
+      <div class="tag">21</div>
+      <h2>v19.7 – v19.10 · 商会之后 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">四轮连续迭代：把柄、二级市场、研究室、年鉴。都不动定价链，只把「你这个人」写进系统——做过什么会一直跟着你。</p>
+      <ul>
+        <li><b>v19.7 把柄</b>：内幕 / 账目 / 违约 / 收买四类来源，同类合并叠热度；热度越高越容易泄漏，泄漏扣声誉并拉升监察，三成触发审计巡视（下一回合不能签约）</li>
+        <li><b>v19.8 二级市场</b>：卷宗里的情报可以转手卖出，买家不验货；假情报两回合内可能被复核，退款并扣声誉；还能伪造一条，成败随声誉浮动</li>
+        <li><b>v19.9 研究室</b>：订阅的分析师可以派去调研、培训、涨薪；每级 +2% 命中、专精品种再 +8%；忠诚低于 30 会被对面挖走</li>
+        <li><b>v19.10 年鉴</b>：每 50 回合自动归档一条跨局记录（净值 / 现金 / 声誉 / 命中率），年鉴越多下一局起始现金越高，5 条封顶 +10%</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=simple&amp;v=19&amp;rt=1&amp;tab=dirt">打开 · 把柄<small>左栏「把柄」页</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=simple&amp;v=19&amp;rt=1&amp;tab=lab">研究室<small>派研 / 培训 / 忠诚</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=simple&amp;v=19&amp;rt=1&amp;tab=annals">年鉴<small>跨局记录与加成</small></a>
+        <a class="ent" href="docs/v19.7-19.10-四轮.md">实现说明<small>把柄 / 二级 / 研究室 / 年鉴</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#3f4a2e">
+      <div class="tag">22</div>
+      <h2>v19.11 · 多视图 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">左栏从 7 个页签涨到 18 个，一行放不下、三行占半个屏幕。这一版把它们收成 <b>5 个视角</b>：开市 / 经营 / 市场 / 情报 / 档案。</p>
+      <ul>
+        <li><b>强制收纳</b>：切到某个视角，不属于它的页签直接隐藏，页签条变单行可横滑，任何屏宽都不会再叠三层</li>
+        <li><b>每组一句提示</b>：视角条下方给出「本视角该干什么」，新手不再对着 18 个词发呆</li>
+        <li><b>记忆</b>：当前视角与「每个视角上次停留的页签」都存本地，切回来直接回原位</li>
+        <li><b>键盘</b>：Alt+1–5 切视角，Alt+[ / Alt+] 在本视角内翻页签（刻意避开裸数字，v14 已占用 1–6）</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1">直接开一局<small>进来就是「开市」视角</small></a>
+        <a class="ent" href="docs/v19.11-多视图.md">实现说明<small>分组表 / 开关 / 快捷键</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#3f4a2e">
+      <div class="tag">23</div>
+      <h2>v19.12 · 视角会说话 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">v19.11 把 18 个页签收成 5 个视角；这一版让每个视角自己报数：有多少事等着你、右栏该看哪一页。</p>
+      <ul>
+        <li><b>角标变待办数</b>：开市=本回合新情报、经营=未结远期+待交付合同、市场=持仓+挂单、情报=把柄+货架；有数字时才亮黄</li>
+        <li><b>右栏联动</b>：开市→持仓、经营→工厂、市场→持仓、情报→账本、档案→日志；你手动动过就不再抢</li>
+        <li><b>页签翻页器</b>：页签超出宽度时出现 ‹ ›，真机上不用再横向瞎滑</li>
+        <li><b>空视角兜底</b>：旧存档某个模块没装，给说明卡 + 「切到全部」，不再空白</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1">直接开一局<small>看视图条上的黄圈</small></a>
+        <a class="ent" href="docs/v19.12-多视图二.md">实现说明<small>角标口径 / 联动表 / 翻页器</small></a>
+      </div>
+    </div>
+      <div class="mode" style="border-color:#f5e300">
+      <div class="tag">24</div>
+      <h2>v19.13 · 剧情模式 2.0 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">剧情不再是"点两句台词"。五幕、47 场、六结局；你在剧情里选的每一手都会真的下单、真的欠债、真的留下把柄。</p>
+      <ul>
+        <li><b>三张开局</b>：押上铺面 ¥50,000 / 借来的船票 ¥120,000（欠 ¥70,000，每回合计息）/ 空手的信使 ¥8,000</li>
+        <li><b>选择真落地</b>：trade 走真实合约、stock 走股票、order 真挂单、contract 真签交付合同、borrow 真加负债、intel 真进货、tipoff 真落把柄</li>
+        <li><b>四个暗值</b>：声誉 / 风险 / 信任 / 线索只在结算时摊开；文本里的数字全部来自你的真实账户</li>
+        <li><b>六结局</b>：无声的庄家 / 带血的仓位 / 断贷 / 城门口的火 / 清算日 / 另一种收盘</li>
+        <li><b>独立存档</b>：baker.story2，与第一章、自由、无限模式互不覆盖</li>
+      </ul>
+      <div class="ents">
+        <a class="ent" href="story.html">三张开局<small>剧情模式入口</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1&amp;story2=1&amp;start=mortgage&amp;fresh=1">开始 · 押上铺面<small>¥50,000 起步</small></a>
+      </div>
+    </div>
+      <div class="mode" style="border-color:#f5e300">
+      <div class="tag">25</div>
+      <h2>v19.14 · 演出升级 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">剧情 2.0 的骨架不变，这一版把「读」做成「演」：字一个个出来、每一场都有自己的画面、翻幕有黑卡。</p>
+      <ul>
+        <li><b>打字机</b>：16ms/字逐段推进；点正文或空格先补完当前段再进下一段；有跳过按钮；<code>prefers-reduced-motion</code> 或 <code>?tw=0</code> 直接全显</li>
+        <li><b>插画位 53/53</b>：每一场都有槽位（幕底色 + 点阵纹理 + 构图母题 + 标注），无美术也不留空框；<code>data-story2-art.js</code> 覆盖 53 场 / 15 个 art 名</li>
+        <li><b>幕间过场</b>：幕数变大时插黑卡，每幕 3 行独白，2.6 秒自动进、点击跳过；读档默认不播，<code>&amp;inter=1</code> 强制</li>
+        <li><b>确认弹窗</b>：选中项含 intel / tipoff / borrow 时先弹自绘确认框，三行摘要（要花 / 会留下 / 能不能挽回）由 do 与 fx 实算；「再想想」不消耗</li>
+        <li><b>失败红色 toast</b>：引擎把第一个失败的 why 透传到返回值，UI 不再猜字符串；失败原因同时常驻在该选项下</li>
+        <li><b>本幕进度 + 结局账单</b>：本幕 x / y + 第 N 幕 / 共 5 幕；结算页接 baker.annals 出历史最佳 / 历史最差 / 本局</li>
+        <li><b>存档修好</b>：序列化把 s2 真的写进存档，读档能续；剧情 2.0 改用自己的命名空间 baker.story2，不再和自由模式互相覆盖</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1&amp;story2=1&amp;start=courier&amp;fresh=1">试一局<small>空手的信使 · ¥8,000 起步</small></a>
+        <a class="ent" href="docs/story2-art-guide.md">美术指导书<small>53 场分镜 / 15 张 CG / 命名规范</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#f5e300">
+      <div class="tag">28</div>
+      <h2>v19.17 · 剧情终端皮肤 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">剧情舞台换上和终端同一套「工业铭牌」装订：切角、黄黑条、状态灯、清单行、SYS 页脚；同时把静态 12 项、动态 14 项视效写成可复制的配方文档。</p>
+      <ul>
+        <li><b>舞台装订</b>：10px 切角、顶沿黄黑条、极轻扫描线（纯 CSS，未改 DOM 与交互）</li>
+        <li><b>状态灯</b>：打字中黄闪 / 等你决策黄常亮 / 结局转绿；页脚 <code>SYS · D01 · 第 1 幕</code></li>
+        <li><b>清单行</b>：左 2px 强调边、22ms 步进入场、失败行转红；账单虚线行、问诊卡 6px 切角</li>
+        <li><b>文档</b>：<code>docs/v19.17-视效制作细节.md</code> —— 色彩 token、12 项静态、14 项动态配方（含代码与参数）、降级与验收、三条扩展配方、禁忌</li>
+        <li><b>验收</b>：<code>test/story2ui.js</code> 126 项全绿（换肤后重跑）；终端层 <code>test/termui.js</code> 27 项不受影响</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1&amp;story2=1&amp;start=courier&amp;fresh=1">试一局<small>看新装订 · 空手的信使</small></a>
+        <a class="ent" href="docs/v19.17-视效制作细节.md">视效制作细节<small>静态 12 / 动态 14 / 参数 / 降级</small></a>
+        <a class="ent" href="docs/v19.16-视效制作指南.md">v19.16 指南<small>色彩 / 素材 / 接线</small></a>
+      </div>
+    </div>
+
+    <div class="mode" style="border-color:#7fe0b0">
+      <div class="tag">30</div>
+      <h2>v19.19.0 · 双正式入口 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">大厅顶部现在有两条固定入口：剧情模式进 2.0 正式线（90 回合 / 三张开局 / 目标驱动），自由模式进 19.x 稳定线（v=19，存档不随补丁版漂移）。版本卡只记录「这一版改了什么」，正式入口回答「现在玩哪一版」。</p>
+      <ul>
+        <li><b>剧情正式入口</b>：<code>story.html</code> 的 2.0 卡置顶并标注「正式线 v19.19.0」；旧 1.0 降级为「经典 1.0（归档）」</li>
+        <li><b>自由正式入口</b>：大厅剧情卡下方新增一整块，四入口固定 <code>v=19</code>（复杂单人 / 复杂多人 / 沉浸 / 简易），存档命名空间 <code>baker.v19…</code> 不漂移</li>
+        <li><b>发版规则</b>：新版本先加大厅版本卡；稳定实装后把两个正式入口回写到该稳定线（已写入 <code>docs/HANDOFF.md</code> §0.6）</li>
+        <li><b>验收</b>：<code>test/lobby.js</code> 8 项（入口存在 / href / 200 / 无 JS 错）+ <code>test/v1918ui.js</code> 112 项</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="story.html">剧情正式入口<small>2.0 稳定线</small></a>
+        <a class="ent" href="app.html?mode=complex&amp;seat=solo&amp;v=19">自由正式入口<small>19.x 稳定线</small></a>
+        <a class="ent" href="docs/HANDOFF.md">发版规则<small>§0.6 双正式入口</small></a>
+      </div>
+    </div>
+
+    <div class="mode" style="border-color:#f5e300">
+      <div class="tag">29</div>
+      <h2>v19.19.1 · 剧情节奏与终端观感 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">剧情 2.0 从「点着读完」变成「按目标推进」：时间默认暂停、开屏只放第一个抉择还能收起、板块随幕解锁并只引导一次；终端侧把价格读数的闪动换成 220ms 插值，开屏动画补齐收尾。</p>
+      <ul>
+        <li><b>默认时间暂停</b>：<code>rt=1</code> 开局也先停 —— 底栏胶囊「⏸ 已暂停」，点胶囊或档位才走；读档/刷新仍暂停，<code>rt=0</code> 不接管</li>
+        <li><b>开屏单抉择 + 可收起</b>：自动只展开 1 次、开屏无已选历史；「收起」只关 DOM 不重置，顶栏入口带未读角标，重开回到同一节点</li>
+        <li><b>目标驱动推进</b>：五幕 <b>90 回合</b>（每幕 18）、15 个决策节点、每幕 2–3 个目标（共 14）；目标没清空就点「继续剧情」——不推回合，只提示「还有 N 个目标没完成」</li>
+        <li><b>板块逐步解锁</b>：新档只开首幕 4 块（运营台 / 现货盘 / K 线 / 情报流），其余 20 个页签上锁（🔒 + toast），第二幕起按幕追加；同一面板首次解锁弹一张引导卡，落盘后不再重复</li>
+        <li><b>价格去闪动</b>：拆掉 2s 轮询重启动画的泵，读数改 220ms 插值 + 方向色 200ms + 下划线 160ms；<code>prefers-reduced-motion</code> 与隐藏页直接跳变</li>
+        <li><b>开屏动画补全</b>：<code>index.html</code> 与 <code>app.html</code> 各完整播一次（100% → READY → 渐隐 440ms → 摘除），任意点击可跳过且不穿透成导航</li>
+        <li><b>验收</b>：<code>test/v1918ui.js</code> 112 项全绿、11 套回归全绿；独立验收与复验见 <code>docs/v19.19-verify.md</code>（含 F4 低风险已知项）</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1&amp;story2=1&amp;start=courier&amp;fresh=1">试一局<small>已暂停 / 目标面板 / 板块锁</small></a>
+        <a class="ent" href="docs/v19.19-演出节奏.md">实现说明<small>节奏表 / 解锁链 / 验收命令</small></a>
+        <a class="ent" href="docs/v19.19-verify.md">验收报告<small>112 项 / 修复复验 / 已知项</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#7fe0b0">
+      <div class="tag">27</div>
+      <h2>v19.16 · 终端美术层 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">自由模式换上美术包里那套「工业铭牌」皮肤：顶栏长出状态灯、回合时钟和视效档，行情面板顶端多了一条大字报，点阵在每回合呼吸一次。</p>
+      <ul>
+        <li><b>顶栏 HUD</b>：三态灯（待机 / 运行 / 告警）+ <code>D01 · 18:14:57</code> 时钟 + 三档视效按钮，贴右不换行，高度 22px</li>
+        <li><b>大盘读数</b>：代码 · 品种、30px 大字价、涨跌方向与结算行，切页自动换档（经营 / 基金显示组合净值）</li>
+        <li><b>点阵脉搏</b>：28×10 点阵，每回合推一帧净值；底纹常亮，横盘也不空</li>
+        <li><b>动效</b>：行情表行入场 22ms 步进、存档盖章 420ms、Ctrl+K 命令面板、雨幕 / CRT 两档氛围（<code>prefers-reduced-motion</code> 与「动效」按钮全冻结）</li>
+        <li><b>只进自由模式</b>：终端层守卫 <code>#pane-market</code>，剧情舞台不加载；15 张剧情 CG 与存档分层均未改动</li>
+        <li><b>验收</b>：<code>test/termui.js</code> 27 项全绿；剧情回归 <code>test/story2ui.js</code> 126 项全绿</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1">看终端<small>HUD / 大盘 / 点阵 / 雨幕</small></a>
+        <a class="ent" href="docs/v19.16-终端美实施装.md">实现说明<small>适配层 / 契约 / 视觉调优</small></a>
+        <a class="ent" href="docs/v19.16-视效制作指南.md">视效制作指南<small>色彩 / 参数 / 待补素材</small></a>
+      </div>
+    </div>
+    <div class="mode" style="border-color:#f5e300">
+      <div class="tag">26</div>
+      <h2>v19.15 · 剧情美术包 <span style="color:#7fe0b0">实装</span></h2>
+      <p class="lead">剧情 2.0 的插画位不再是占位：五幕十五张 CG 真的站在文字后面，幕间与结局各自有画面；顺带修掉 v19.14 留下的三处时点错位与后期现金枯竭。</p>
+      <ul>
+        <li><b>15 张 CG</b>：五幕 × 开 / 中 / 收（open / turn / close），1600×900 WebP；单张 ≤161KB、合计 1.66MB，全部进 <code>sw.js</code> 预缓存，断网也能看</li>
+        <li><b>真图层</b>：双图层交叉淡入 600ms，同一场不重绘；Ken Burns 慢推（open 26s / turn 22s / close 26s 三变体），<code>prefers-reduced-motion</code> 下全部关闭</li>
+        <li><b>沉浸演出</b>：幕间黑卡用该幕开场 CG（blur 18px + 压暗），结局用收场 CG 全屏（brightness .3）；缺图或加载失败回退点阵纹理，不留黑框</li>
+        <li><b>只进剧情模式</b>：CG 只由剧情页加载，自由 / 无限模式的界面与脚本零引用（94 个文件静态扫描）</li>
+        <li><b>遗留修复</b>：剧情里的「现货」动作真正成交；合同按品种 code 补挂当期合约（不再「合同不在了」）；情报按货架 id 买（不再「已下架」）；现金扣到 0 封底</li>
+        <li><b>结局可达</b>：A / B / C / D / E 五线阈值重标定，三张开局 60 回合各自走到不同结局；后期新增两条回血选项（清仓赤金 / 押仓单）</li>
+        <li><b>账单逐行</b>：结局 7 行账单按 80ms 步进淡入（<code>prefers-reduced-motion</code> 关闭）</li>
+      </ul>
+      <div class="ents">
+        <a class="ent gold" href="story.html">看一局<small>15 张 CG · 五幕沉浸演出</small></a>
+        <a class="ent" href="docs/v19.15-美术包实装.md">实现说明<small>图层 / 缓存 / 遗留修复 / 产物</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="sys">
+    <div><h3>信用与估值</h3><p>政策利率 ＋ 信用利差 → 资金成本 → 贴现率 → <b>市场估值</b>；票面盈利与利率一起决定股价。</p></div>
+    <div class="gold"><h3>可查的传导链</h3><p>宏观面板把 9 个节点串成一条链，每个节点的当前值都能看到，方便反推哪个环节把价格顶起来了。</p></div>
+    <div class="lab"><h3>经营 · 终末地工业</h3><p>7 类设施（采矿站/精炼厂/装配厂/发电站/研发中心/物流枢纽/数据中心）、电力配给、产能许可、日结报告；设施产出走仓库、按现货价卖回资金库，与交易/信息共用同一个钱。</p></div>
+    <div><h3>核实只给概率</h3><p>四档核实 ¥800 / ¥1,800 / ¥4,500 / ¥9,000，命中率 62% / 78% / 90% / 97%。5 回合内查得越多越贵、越可疑，停手会回落。</p></div>
+    <div><h3>盘口与费用</h3><p>买一卖一价差、限价/止损挂单、保证金追保强平、涨跌停、股票 T+1、印花税与交割费。</p></div>
+    <div><h3>专业 K 线</h3><p>蜡烛 / 分时，MA5-10-20、期货叠加、持仓成本线、事件标记、成交量、十字光标 OHLC。</p></div>
+    <div><h3>基金 · 代币</h3><p>4 只净值型基金按成分实时净值、申购赎回；3 种 PoW 币 24/7 报价、无涨跌停，保证金 50%。</p></div>
+    <div><h3>测试站 · 现实时钟</h3><p>另开的测试站（8850）按现实时间推进：1 现实小时 = 1 交易日，关掉页面也照样走，回来自动补算。</p></div>
+    <div class="lab"><h3>双轨才是核心</h3><p>事件轨写事实、新闻轨写说法。你看到的价格里同时有「已发生的真相」和「被相信的传言」，两条轨的差就是钱。</p></div>
+    <div class="gold"><h3>滞后才值钱</h3><p>报道总比事件晚 1–3 回合。谁先把「库存异常 + 多视角口径打架」拼出来，谁就吃到定价不足的那一段。</p></div>  </section>
+
+  <footer>BAKER TERMINAL v19.19.0 — 全流程本地运行，无外部依赖 · 事件与新闻双轨逐局随机生成 · 12 家媒体 28 名记者四类稿件 · 经营/基金/代币/股票与交易共用同一资金库 · 剧情模式独立存档 · 15 张剧情 CG 离线可看 · 现货 12 种 · 28 品种订单簿 · 八步运营日结与对账</footer>
+  <script src="pwa.js"></script>
+<script src="ef-theme.js"></script>
+<script>
+/* ── v19.19.0 开屏动画补全（控制器，与 app.html 同一段代码）──────────────────
+   CSS 侧入场已压到 ~1.0s（见 head 里的 <style>）。这里负责收尾：
+   · 播完 1060ms 后 100% / READY + 渐隐 440ms + 摘掉节点（不回流、不遮挡）
+   · 期间任意 pointerdown / keydown 立即「跳过」，同样渐隐摘除
+   · ef-theme.js 自己的 removeChild 先跑也没关系（detached 节点 remove 是空操作）*/
+(function () {
+  function start() {
+    var el = document.getElementById('ef-boot');
+    if (!el || el.__done18) return;
+    el.__done18 = true;
+    var fin = false, hold = 0;
+    var pct = el.querySelector('.ef-boot-pct');
+    var log = el.querySelector('.ef-boot-log');
+    function end(skipped) {
+      if (fin) return; fin = true;
+      try {
+        document.removeEventListener('pointerdown', onSkip, true);
+        document.removeEventListener('keydown', onSkip, true);
+      } catch (e) { }
+      el.classList.add('ef-boot-fin');
+      if (skipped) el.classList.add('ef-boot-done');
+      hold = setInterval(function () {
+        try {
+          if (pct) pct.textContent = 'LOADING 100%';
+          if (log) log.textContent = skipped ? 'SKIPPED · READY' : 'READY.';
+        } catch (e) { }
+      }, 40);
+      setTimeout(function () {
+        clearInterval(hold);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }, skipped ? 220 : 520);
+    }
+    function onSkip() { end(true); }
+    try {
+      document.addEventListener('pointerdown', onSkip, true);
+      document.addEventListener('keydown', onSkip, true);
+    } catch (e) { }
+    setTimeout(function () { end(false); }, 1060);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
+  else setTimeout(start, 0);
+})();
+</script>
+</body>
+</html>
+<style>.mode.v12block:hover,.mode.cxblock:hover{border-color:#f5e300}.mode.v12block h2,.mode.cxblock h2{color:#fff45c}.mode.v12block li b,.mode.cxblock li b{color:#eceade}.mode.v16block:hover{border-color:#f5e300}.mode.v16block h2{color:#fff45c}.mode.v16block li b{color:#eceade}.mode.v18block:hover{border-color:#f5e300;box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(245,227,0,.32) inset}.mode.v18block h2{color:#fff45c}.mode.v18block li b{color:#eceade}.mode.v183block:hover{border-color:#f5e300;box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 0 1px rgba(245,227,0,.3) inset}.mode.v183block h2{color:#fff45c}.mode.v183block li b{color:#eceade}</style>
