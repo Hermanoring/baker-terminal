@@ -1,7 +1,7 @@
 # BAKER TERMINAL · 泰拉 / 塔卫二联合交易终端
 
 > 浏览器 / Electron 桌面 / Android 三端一致的本地交易模拟终端。
-> 版本：**v19.19.0**（2026-12-13）｜纯静态前端，无后端、无网络请求、零运行时依赖。
+> 版本：**v19.20.0**（2026-12-15）｜纯静态前端，无后端、无网络请求、零运行时依赖。
 
 ![大厅](docs/screenshots/lobby.png)
 
@@ -25,6 +25,7 @@ BAKER TERMINAL 是一个虚构世界观（泰拉 / 塔卫二）下的**交易模
 | **关注按钮** | 每个可交易条目旁 `+`，一键加入/移出关注；关注行高亮，消息中心实时显示现价与基准涨跌 |
 | **事件盘** | 事件债券（暴雷/兑付/展期）与其他事件资产，可直连交易板块 |
 | **设置中心** | 界面缩放 90–125%、分辨率档位（桌面）、全屏/无边框/置顶（桌面）、效果档（高/均衡/省电）、减少动态、音量/静音/试听 |
+| **实验性入口 · 实时 K 线引擎** | `exp-kline.html`：KlineEngine 1.0.0 独立实验页（大厅顶部卡进入）——模拟行情源（MockFeed）驱动的实时 K 线、MA/EMA/量均线、十字线、滚轮锚点缩放 / 拖拽回看 / 双击复位 / 键盘 / 触屏，暂停恢复、外部 tick 注入、graphite/tbx 主题热切、自检页 73 项 |
 | **时间控制** | 开盘默认暂停；手动 / 自动推进、1×–8× 倍速、跳到日终 |
 | **存档** | 分命名空间（模式 / 版本 / 单人 / 多人 / 沉浸）自动存档、三槽位手动存档、读档续跑、安卓 WebView 5MB 安全裁剪 |
 | **跨端** | 浏览器直接打开；Electron 桌面（NSIS 安装 / 便携）；Android WebView APK（离线全量内置） |
@@ -53,6 +54,7 @@ python -m http.server 8848
 | `web/index.html` | 大厅（版本卡 + 双正式入口） |
 | `web/app.html` | 自由 / 复杂 / 无限模式终端 |
 | `web/story.html` | 剧情模式入口（2.0 稳定线 + 经典 1.0 归档） |
+| `web/exp-kline.html` | 实验性入口：实时 K 线引擎（大厅顶部实验卡 / 自检 `exp-kline-selfcheck.html`） |
 
 可选参数：`?mode=complex|simple`、`?seat=solo|multi`、`?imm=1`、`?rt=1`（开盘不暂停）、`?v=19`（稳定线）。
 
@@ -99,7 +101,8 @@ build/          图标、截图与打包辅助脚本
 ## 文档
 
 - [docs/HANDOFF.md](docs/HANDOFF.md)：基线状态、发版流程（§6.4/§6.5）、坑点（§6.4）、交接
-- [docs/v19.19-消息中心与设置.md](docs/v19.19-消息中心与设置.md)：最新版说明
+- [docs/v19.20-实验性K线引擎.md](docs/v19.20-实验性K线引擎.md)：最新版说明（实验性入口 · KlineEngine 1.0.0）
+- [docs/v19.19-消息中心与设置.md](docs/v19.19-消息中心与设置.md)：上一版说明
 - [docs/roadmap.md](docs/roadmap.md)：版本路线
 - [docs/v19.14-演出升级.md](docs/v19.14-演出升级.md)：剧情 2.0 演出系统
 - [docs/story2-art-guide.md](docs/story2-art-guide.md)：插画槽位与美术指导
@@ -117,12 +120,14 @@ node test/v1919.js         # 事件盘/关注/第一幕解锁 13 项
 node test/settings.js      # 设置中心 30 项
 node test/msgcenter.js     # 消息中心 63 项
 node test/lobby.js         # 大厅入口 11 项
+node test/klineexp.js      # 实验性入口 · K 线引擎 23 项（含引擎自检 73/73）
 ```
 
 > 测试脚本自起本地静态服务并驱动 Edge headless（需要本机 Edge 与 Python）；纯引擎测试仅需 Node。
 
 ## 版本历史（近期）
 
+- **v19.20.0** 实验性入口：实时 K 线引擎 KlineEngine 1.0.0（`exp-kline.html` / 自检 73 项 / `test/klineexp.js` 23 项）；不改游戏引擎与剧情
 - **v19.19.0** 消息中心重写、关注按钮、事件盘修复、第一幕信息流解锁、设置中心；出包 APK / Setup / Portable
 - **v19.18.2** 大厅「自由模式 · 正式入口（v19 稳定线）」+ 剧情 2.0 置顶，双正式入口规则写入 HANDOFF
 - **v19.18.1** K 线最终价补丁

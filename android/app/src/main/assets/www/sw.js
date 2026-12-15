@@ -5,7 +5,7 @@
    - 静态资源（js/css/png/webmanifest）→ 陈旧先给（cache-first + 后台更新）
    - 只处理同源 GET；跨源一律放行
 */
-const VERSION = 'baker-v19.19.0';
+const VERSION = 'baker-v19.20.0';
 const CACHE = 'baker-' + VERSION;
 
 const PRECACHE = [
@@ -68,6 +68,7 @@ const PRECACHE = [
   './v10.js',
   './ui11.js',
   './ui12.js', './data13.js', './data13x.js', './data13y.js', './data13z.js', './codex.js', './codex.css', './codex.html',
+  './exp-kline.html', './exp-kline-engine.js', './exp-kline-engine.css', './exp-kline-selfcheck.html',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

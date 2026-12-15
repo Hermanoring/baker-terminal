@@ -1,12 +1,21 @@
 # BAKER TERMINAL · 发展计划与更新日志
 
-> 版本基线：**v19.19.0（消息中心 · 关注 · 事件盘修复 · 设置中心）/ v19.18.2（双正式入口）/ v19.18.1（价格末帧补丁）/ v19.18.0（剧情节奏与终端观感）/ v19.17.0（剧情终端皮肤）/ v19.15.0（剧情 2.0 美术包）/ v19.1.0 实验 / v18.5.0 稳定**（2026-12-13）
+> 版本基线：**v19.20.0（实验性入口 · 实时 K 线引擎 KlineEngine 1.0.0）/ v19.19.0（消息中心 · 关注 · 事件盘修复 · 设置中心）/ v19.18.2（双正式入口）/ v19.18.1（价格末帧补丁）/ v19.18.0（剧情节奏与终端观感）/ v19.17.0（剧情终端皮肤）/ v19.15.0（剧情 2.0 美术包）/ v19.1.0 实验 / v18.5.0 稳定**（2026-12-13）
 > v18.5 及之后的执行计划见 **`docs/plan-v19-master.md`**（本文只记"已发生"的更新日志与长期目标）。
 > 当前实施计划书：`docs/plan-v18-master.md`（竞品对账 + 媒体生态2.0 + 运营板块独立 + 叙事引擎 + AI 接口预留 + 信息分层规范）
 > 载体：网页 `D:\Baker\web`、安卓 APK、桌面安装包（Electron）
 > 本文分四部分：① 实装内容全量盘点 ② 长期稳定目标 ③ 基础性功能（必须稳） ④ 差异化实验功能 + 分期路线 ⑤ 更新日志
 
 ---
+
+### v19.20（2026-12-15）· 实验性入口：实时 K 线引擎 KlineEngine 1.0.0
+
+- **实验性入口**：大厅顶部新增「实验性入口 · 实时 K 线引擎」卡 → `exp-kline.html`；入口含「引擎自检」（`exp-kline-selfcheck.html`，73 项）与「实装说明」（`docs/v19.20-实验性K线引擎.md`）；31 号版本卡记录本版
+- **模板实装**：把 `kline/` 模板的 KlineEngine 1.0.0 以 `web/exp-kline-engine.js`（58.6 KB / 1666 行）+ `web/exp-kline-engine.css`（8.4 KB / `--klx-*` token，默认 tbx + graphite）接管；`exp-kline.html` 使用 MockFeed 模拟行情、`KlineEngine.createPanel("#stage", { feed, symbol, history })`
+- **能力**：Series/IndicatorSet（MA/EMA/量均线）、tick 周期聚合（1s/5s/15s/1m/5m）、蜡烛/影线/量副图/最新价线/价签/十字线、滚轮锚点缩放、拖拽回看、双击复位、键盘、触屏捏合、空闲停帧；pause/resume（SIM/PAUSED + 状态灯）、`pushTick` 注入、graphite/tbx 主题热切
+- **修正**：模板 `_pulseDue`/`_render` 加 `pulseAge >= 0` 防护（避免负半径 `IndexSizeError` 中断 rAF）；自检必须 CDP 实时跑，不用 `--dump-dom --virtual-time-budget`
+- **版本/缓存**：`sw.js` VERSION `baker-v19.20.0` + PRECACHE 4 个 exp 文件；index 版本 19.20.0、卡 31；`desktop/package.json` / `android` 19200；不改 `app.html` 游戏、剧情模式
+- **验收**：`test/klineexp.js` 23/23（大厅入口/URL 200/画布非空/出 K 线/暂停恢复/tick 注入/换主题/自检 PASS 73/73）；`test/lobby.js` 11/11
 
 ### v19.19（2026-12-13）· 消息中心 · 关注 · 事件盘修复 · 第一幕信息流 · 设置中心
 

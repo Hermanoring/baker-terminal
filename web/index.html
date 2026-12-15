@@ -102,7 +102,7 @@
   <header>
     <div class="mark">◈</div>
     <h1>BAKER TERMINAL</h1>
-    <p class="sub">与式原型 v19.19.0 · 泰拉 / 塔卫二联合交易终端 · <b>剧情模式 2.0</b> · 五幕六结局 · 15 张 CG 沉浸演出 · 终端美术层 · 分支隐藏数值 · 选择真落单 · 多视图 · 媒体生态 · 双轨世界 · 季度报表 · 百科信息库 · 可存档</p>
+    <p class="sub">与式原型 v19.20.0 · 泰拉 / 塔卫二联合交易终端 · <b>剧情模式 2.0</b> · 五幕六结局 · 15 张 CG 沉浸演出 · 终端美术层 · 分支隐藏数值 · 选择真落单 · 多视图 · 媒体生态 · 双轨世界 · 季度报表 · 百科信息库 · 可存档 · <b>实验性 K 线引擎入口</b></p>
   </header>
 
   <section class="modes">
@@ -158,7 +158,7 @@
     <div class="mode" style="border-color:#f5e300;background:linear-gradient(120deg,rgba(245,227,0,.12),transparent 62%)">
       <div class="tag">正式</div>
       <h2>自由模式 · 正式入口 <span style="color:#7fe0b0;font-size:12px;border:1px solid #2f5a3d;padding:1px 8px;vertical-align:2px">v19 稳定线</span></h2>
-      <p class="lead">这里是自由模式的正式入口，与大厅版本卡不同：版本卡是「这一版改了什么」，这里是「现在玩哪一版」。入口固定跟随 19.x 稳定线（当前 19.18.2），存档命名空间固定在 <code>baker.v19…</code>，换补丁版不丢档。</p>
+      <p class="lead">这里是自由模式的正式入口，与大厅版本卡不同：版本卡是「这一版改了什么」，这里是「现在玩哪一版」。入口固定跟随 19.x 稳定线（当前 19.20.0），存档命名空间固定在 <code>baker.v19…</code>，换补丁版不丢档。</p>
       <div class="ents">
         <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19">复杂 · 单人<small>全机制 · 正式线</small></a>
         <a class="ent" href="app.html?mode=complex&amp;seat=multi&amp;v=19">复杂 · 多人<small>多席位</small></a>
@@ -166,6 +166,19 @@
         <a class="ent" href="app.html?mode=simple&amp;seat=solo&amp;v=19">简易 · 单人<small>入门</small></a>
       </div>
       <p class="lead" style="margin-top:10px;font-size:12px;color:#8b8979">发版规则：新版本先在大厅列表增加版本卡；稳定实装后，再把两个模式的「正式入口」回写到该稳定线（剧情 → <code>story.html</code> 的 2.0 卡，自由 → 本卡 <code>v=19</code>）。</p>
+    </div>
+  </section>
+
+  <section class="modes" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="mode" style="border-color:#7fe0b0;background:linear-gradient(120deg,rgba(127,224,176,.07),transparent 62%)">
+      <div class="tag">实验</div>
+      <h2>实验性入口 · 实时 K 线引擎 <span style="color:#7fe0b0;font-size:12px;border:1px solid #2f5a3d;padding:1px 8px;vertical-align:2px">KlineEngine 1.0</span></h2>
+      <p class="lead">不读档、不写档、不进正式模式的独立实验场：实时 tick 驱动 K 线引擎（1s/5s/15s/1m/5m 自动聚合、MA5/10/20 与 EMA12/26 平滑曲线、成交量副图、自适应价格轴、缩放/拖拽/键盘、十字线 OHLC、空闲停帧、5000 根单帧 &lt;16ms），验证下一代 K 线与盘口渲染。稳定实装前只作为实验性入口，不动自由/剧情两个正式入口。</p>
+      <div class="ents">
+        <a class="ent gold" href="exp-kline.html">进入实验入口<small>实时 K 线引擎 · 模拟行情源</small></a>
+        <a class="ent" href="exp-kline-selfcheck.html">引擎自检<small>数据层 / 渲染 / 交互 / 性能 / 降级</small></a>
+        <a class="ent" href="docs/v19.20-实验性K线引擎.md">实装说明<small>引擎 / 页面 / 自检</small></a>
+      </div>
     </div>
   </section>
 
@@ -612,7 +625,26 @@
       </div>
     </div>
 
-    <div class="mode" style="border-color:#7fe0b0">
+        <div class="mode" style="border-color:#7fe0b0">
+      <div class="tag">31</div>
+<h2>v19.20.0 · 实验性 K 线引擎入口 <span style="color:#7fe0b0">实装</span></h2>
+<p class="lead">把新 K 线引擎（KlineEngine 1.0，模板移植）接进 BAKER TERMINAL 的实验性入口：实时 tick 驱动、秒级到分时自动聚合、平滑均线、成交量副图、自适应价格轴、缩放/拖拽/键盘、十字线，独立于自由与剧情模式，不动任何正式入口存档。</p>
+<ul>
+<li><b>实时 K 线</b>：1s/5s/15s/1m/5m 自动聚合，最新 K 柱实时刷新，末价脉冲，视口裁剪（只画可见 K 线）</li>
+<li><b>交互</b>：滚轮以光标为锚缩放、拖拽回看、键盘 ←/→ 平移、+/- 缩放、0/双击复位、End 回最新、Esc 收十字线；触屏拖拽与双指捏合</li>
+<li><b>指标与样式</b>：MA5/10/20 与 EMA12/26 平滑曲线、成交量副图、自适应价格轴、十字光标 OHLC 浮层、默认/石墨主题，复用终端 <code>--tbx-*</code> 令牌</li>
+<li><b>性能与降级</b>：空闲停帧（零 CPU）、5000 根单帧 &lt;16ms、暂停/恢复与外部 tick 注入、支持 WSFeed 直连</li>
+<li><b>入口</b>：大厅顶部「实验性入口」卡 → <code>exp-kline.html</code>；引擎自检 <code>exp-kline-selfcheck.html</code> 全过；<code>test/klineexp.js</code> 验收</li>
+<li><b>说明</b>：<code>docs/v19.20-实验性K线引擎.md</code>；TALOS TERMINAL 仓库已归档，本阶段回到 BAKER TERMINAL 主线</li>
+</ul>
+<div class="ents">
+<a class="ent gold" href="exp-kline.html">进入实验入口<small>实时 K 线引擎</small></a>
+<a class="ent" href="exp-kline-selfcheck.html">引擎自检<small>验收自检</small></a>
+<a class="ent" href="docs/v19.20-实验性K线引擎.md">实装说明<small>v19.20.0</small></a>
+</div>
+</div>
+
+<div class="mode" style="border-color:#7fe0b0">
       <div class="tag">30</div>
       <h2>v19.19.0 · 双正式入口 <span style="color:#7fe0b0">实装</span></h2>
       <p class="lead">大厅顶部现在有两条固定入口：剧情模式进 2.0 正式线（90 回合 / 三张开局 / 目标驱动），自由模式进 19.x 稳定线（v=19，存档不随补丁版漂移）。版本卡只记录「这一版改了什么」，正式入口回答「现在玩哪一版」。</p>
@@ -697,7 +729,7 @@
     <div class="lab"><h3>双轨才是核心</h3><p>事件轨写事实、新闻轨写说法。你看到的价格里同时有「已发生的真相」和「被相信的传言」，两条轨的差就是钱。</p></div>
     <div class="gold"><h3>滞后才值钱</h3><p>报道总比事件晚 1–3 回合。谁先把「库存异常 + 多视角口径打架」拼出来，谁就吃到定价不足的那一段。</p></div>  </section>
 
-  <footer>BAKER TERMINAL v19.19.0 — 全流程本地运行，无外部依赖 · 事件与新闻双轨逐局随机生成 · 12 家媒体 28 名记者四类稿件 · 经营/基金/代币/股票与交易共用同一资金库 · 剧情模式独立存档 · 15 张剧情 CG 离线可看 · 现货 12 种 · 28 品种订单簿 · 八步运营日结与对账</footer>
+  <footer>BAKER TERMINAL v19.20.0 — 全流程本地运行，无外部依赖 · 事件与新闻双轨逐局随机生成 · 12 家媒体 28 名记者四类稿件 · 经营/基金/代币/股票与交易共用同一资金库 · 剧情模式独立存档 · 15 张剧情 CG 离线可看 · 现货 12 种 · 28 品种订单簿 · 八步运营日结与对账</footer>
   <script src="pwa.js"></script>
 <script src="ef-theme.js"></script>
 <script>

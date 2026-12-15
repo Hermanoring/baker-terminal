@@ -1,6 +1,6 @@
 # BAKER TERMINAL · 项目交接书
 
-> 生成时间：2026-12-13（v19.19.0）｜ 基线版本：**v19.19.0**（消息中心 / 关注按钮 / 事件盘修复 / 剧情第一幕信息流开放 / 设置中心；上一版：**v19.18.2** 双正式入口）｜ 工作目录：`D:\Baker`
+> 生成时间：2026-12-15（v19.20.0）｜ 基线版本：**v19.20.0**（实验性入口：实时 K 线引擎 KlineEngine 模板实装；上一版：**v19.19.0** 消息中心 / 关注按钮 / 事件盘修复 / 设置中心）｜ 工作目录：`D:\Baker`
 > 用途：**新会话开箱即用**。读完本文应能在不看其它文档的前提下继续开发。
 > 本文是"现状 + 规矩 + 待办"的总账；规划细节在 `docs/plan-v18-master.md`，历次变更在 `docs/roadmap.md`。
 
@@ -39,11 +39,12 @@ $node = 'D:\DSH\resources\runtime\primary-runtime\dependencies\node\bin\node.exe
 
 ---
 
-## 0.5 最新状态：v19.19.0（消息中心 · 关注 · 事件盘 · 设置中心）（2026-12-13）
+## 0.5 最新状态：v19.20.0（实验性入口 · 实时 K 线引擎）（2026-12-15）
 
 | 项 | 值 |
 |---|---|
-| 版本 | **v19.19.0**（`web/sw.js` / `desktop/app/sw.js` / `android …/www/sw.js` = `baker-v19.19.0`；安卓 `versionCode 19190` / `versionName "19.19.0"`；`desktop/package.json` 19.19.0） |
+| 版本 | **v19.20.0**（`web/sw.js` / `desktop/app/sw.js` / `android …/www/sw.js` = `baker-v19.20.0`；安卓 `versionCode 19200` / `versionName "19.20.0"`；`desktop/package.json` 19.20.0） |
+| **v19.20 实验性入口 · 实时 K 线引擎** | 独立实验入口 `exp-kline.html`（大厅顶部「实验性入口 · 实时 K 线引擎」卡 + 31 号版本卡；配套 `exp-kline-selfcheck.html` 73 项自检、`test/klineexp.js` 23 项验收）：KlineEngine 1.0.0（模板 `kline/` 搬入为 `web/exp-kline-engine.js` + `exp-kline-engine.css`），`KlineEngine.createPanel()` + MockFeed 模拟行情、暂停/恢复（链路 SIM/PAUSED + 状态灯）、`panel.pushTick` 外部注入、graphite/tbx 主题切换、十字线/滚轮缩放/拖拽平移/键盘操作；模板 `_pulseDue` 与 `_render` 加 `pulseAge>=0` 防护避免负半径 `IndexSizeError`；**不改 `app.html` 游戏引擎与剧情模式** |
 | **v19.19 消息中心与设置** | 顶栏固定「消息中心」：tabs 筛选（全部/关注/风险/情报/系统）+ 搜索 + 关注 chips（增删）+ 阈值 + 置顶/已读/清空 + WebAudio 提示音；每个可交易条目旁 `＋` 一键关注并整行高亮；事件盘改为 `ui.js` 一等板块（修「进去出不来」：根因是 v16 自绘板块栏覆盖了 `data-act=mkt` 委托）；剧情第一幕 `unlock.js` 放开信息流（`infoTabs()` 合并进第一幕解锁集）；新增设置中心（缩放/分辨率/全屏/无边框/置顶/画质档/减少动态/音量/试听/恢复默认，`baker.settings.v1`）；桌面壳加 `preload.js` + `ipcMain` 六通道（`setSize/setFullscreen/setOnTop/setFrame/relaunch/info`），`desktop/main.js` 读 `baker-settings.json` 决定初始窗口 |
 | **v19.18.1 补丁** | **F4 修复**：`writeText()` 每帧覆盖 `rec.toText`，跳帧时末值停在前一档；改为「DOM 纯写 + `landText()` 落目标」，`tick()/flush()` 收尾写目标文本。回归项 `test/pricemotion.js` 新 12 节（阻塞主线程 260ms 后断言末值 `101.23`）。**测试底座**：`test/termui.js` 的 CDP 探活从 `fetch` 换成核心 `httpGet`，规避 Node 24 undici 在 DevTools FIN 上的随机 `ERR_ASSERTION` |
 | **v19.18 节奏与观感** | 默认时间暂停（`rt=1` 开局 `paused=true` + 底栏「⏸ 已暂停」胶囊）；开屏只放第一个抉择、可收起（收起只关 DOM 不重置，入口带未读角标）；目标驱动推进（五幕 **90 回合** / 15 个节点 / 14 个目标，目标没清空不放行）；板块逐步解锁（首幕 4 块 `ops,spot,kline,log`，其余 20 个上锁 + toast）与一次性引导卡（落盘 `tip_<panel>`）；价格读数 220ms 插值去闪动；`index.html` / `app.html` 开屏动画补收尾（渐隐 440ms + 可跳过） |
@@ -53,7 +54,7 @@ $node = 'D:\DSH\resources\runtime\primary-runtime\dependencies\node\bin\node.exe
 | 终端层（v19.16） | `web/terminal-fx.js`（16.8KB，美术包 `ui/` 内实现直接接线，仅补 `dotInit` 导出）、`web/terminal-ui.css`（17.3KB，工业铭牌皮肤）、`web/terminal-app.js`（新增，适配层：生成 HUD / `.tbx-board` / `.tbx-dot` / `.tbx-seal` / `.tbx-fx-layer` 脚手架并驱动 `BakerFX`）、`test/termui.js`（27 项）、`docs/v19.16-终端美实施装.md`、`docs/v19.16-视效制作指南.md`；`web/app.html` 加 css + 末尾两脚本（只守卫 `#pane-market`，剧情页不加载） |
 | 界面（v19.15 图层） | 五幕 15 张 CG 真图层：同 art 不重绘、异 art 交叉淡入 600ms、`open` 26s/`turn` 22s/`close` 26s Ken Burns；幕间黑卡吃该幕 open（blur 18px + 55% 压暗）、结局吃 close（`brightness .3`）；`prefers-reduced-motion` 全降级；`data-hasimg=0` 回退渐变点阵无黑框；结局账单 7 行 80ms 逐行 |
 | 测试 | `lobby` 11、`v1918ui` **112**、`termui` 27、`story2` 29、`story2b` 48、`story2goals` 93、`story2art` 48、`story2c` 110、`story2ui` 141、`pricemotion` **48**（含 F4 回归）、`.t4check/verify` 40、`.t4check/skip` —— 11 套全部 ALL OK（`node -r ./.t5check/fetch-shim.js …`；CDP 探活已改核心 http） |
-| 发布物 | `release\` 下 `BAKER-TERMINAL-19.19.0.apk` / `BakerTerminal-Setup-19.19.0.exe` / `BakerTerminal-Portable-19.19.0.exe`，byte 数与 SHA256 见 `release\SHA256-19.19.0.txt`（另有 `apk-sha256.txt` 单行）；三处版本号一致（`sw.js` ×3 = `baker-v19.19.0`、gradle `19190 / 19.19.0`、`package.json` 19.19.0） |
+| 发布物 | `release\` 下 `BAKER-TERMINAL-19.20.0.apk` / `BakerTerminal-Setup-19.20.0.exe` / `BakerTerminal-Portable-19.20.0.exe`，byte 数与 SHA256 见 `release\SHA256-19.20.0.txt`（另有 `apk-sha256.txt` 单行）；三处版本号一致（`sw.js` ×3 = `baker-v19.19.0`、gradle `19190 / 19.19.0`、`package.json` 19.19.0） |
 
 **下一步**：v20 规划见 `docs/plan-v20-master.md`；CG 仍是程序化占位图，画师按同名覆盖 `web/assets/story2/cg/*.webp` 后重跑 `python tools/cg-web.py --check` 即可，代码零改动。遗留项见 §8。
 
@@ -374,11 +375,11 @@ $env:PATH = "D:\DSH\resources\runtime\primary-runtime\dependencies\node\bin;" + 
 ### 6.5 发布产物
 
 ```
-release\BAKER-TERMINAL-19.19.0.apk                  byte 数 / sha256 见 release\SHA256-19.19.0.txt
-release\BakerTerminal-Setup-19.19.0.exe             byte 数 / sha256 见 release\SHA256-19.19.0.txt
-release\BakerTerminal-Portable-19.19.0.exe          byte 数 / sha256 见 release\SHA256-19.19.0.txt
-release\SHA256-19.19.0.txt                         apk / setup / portable 三行
-release\apk-sha256.txt                             APK 单行哈希（最新版：19.19.0）
+release\BAKER-TERMINAL-19.20.0.apk                  byte 数 / sha256 见 release\SHA256-19.20.0.txt
+release\BakerTerminal-Setup-19.20.0.exe             byte 数 / sha256 见 release\SHA256-19.20.0.txt
+release\BakerTerminal-Portable-19.20.0.exe          byte 数 / sha256 见 release\SHA256-19.20.0.txt
+release\SHA256-19.20.0.txt                         apk / setup / portable 三行
+release\apk-sha256.txt                             APK 单行哈希（最新版：19.20.0）
 ```
 
 > v19.18 核对：APK `aapt2 dump badging` = `versionCode 19182` / `versionName '19.18.2'`；`assets\www\sw.js` = `baker-v19.18.1`，`assets\www\fx-price.js` / `assets\www\unlock.js` 在包内；asar 内 `app\sw.js` = `baker-v19.18.1`，`app\index.html` 第 29 张卡与 `app\docs\v19.18-演出节奏.md` 齐全；桌面包仍未签名，首次运行 SmartScreen 会提示。
@@ -542,7 +543,8 @@ $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
 ## 12. 文档索引
 
-- `docs/v19.19-消息中心与设置中心.md`：本版改点（事件盘根因 / 关注 / 消息中心 / 第一幕信息流 / 设置中心 / 桌面壳 IPC / 验收）
+- `docs/v19.20-实验性K线引擎.md`：本版改点（实验性入口 / KlineEngine 1.0.0 模板实装 / 自检 73 / 验收 23 / 已知限制）
+- `docs/v19.19-消息中心与设置.md`：上一版改点（事件盘根因 / 关注 / 消息中心 / 第一幕信息流 / 设置中心 / 桌面壳 IPC / 验收）
 - `docs/v19.18.2-双正式入口.md`：本版改点（双入口 / 发版规则 / 验收 / 产物）
 
 | 文档 | 用途 |
@@ -567,17 +569,18 @@ $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
 ## 13. 本次会话的收尾状态
 
-- 代码：**v19.19.0**（消息中心 · 关注 · 事件盘修复 · 第一幕信息流 · 设置中心）；v19.18.2（双正式入口）、v19.18.1（F4 补丁）、v19.18.0（节奏与观感）、v19.17（剧场景观皮/视效细则）、v19.16（终端美术层）、v19.15（剧情美术包）保留。
+- 代码：**v19.20.0**（实验性入口 · 实时 K 线引擎 KlineEngine 1.0.0）；v19.19.0（消息中心 · 关注 · 事件盘修复 · 第一幕信息流 · 设置中心）；v19.18.2（双正式入口）、v19.18.1（F4 补丁）、v19.18.0（节奏与观感）、v19.17（剧场景观皮/视效细则）、v19.16（终端美术层）、v19.15（剧情美术包）保留。
+- v19.20 改动：① 大厅新增实验性入口（顶部「实验性入口 · 实时 K 线引擎」卡 + 31 号版本卡，`href="exp-kline.html"` / `exp-kline-selfcheck.html` / `docs/v19.20-实验性K线引擎.md`）；② 模板 KlineEngine 1.0.0 以 `exp-kline-engine.js`（58.6KB）+ `exp-kline-engine.css`（8.4KB）实装，实验页 MockFeed 行情、暂停/恢复、tick 注入、graphite/tbx 主题、侧栏指标、顶栏时钟与状态灯；③ 模板 `_pulseDue` / `_render` 增加 `pulseAge>=0` 防护；④ `sw.js` VERSION + PRECACHE 4 个实验文件；⑤ 版本号 19.20.0 全同步；`test/klineexp.js` 23/23、`test/lobby.js` 11/11
 - v19.19 改动：① 消息中心重写（`web/alerts.js` 1030 行：顶栏 `#btn-msg` 未读角标、`#mc-panel` 固定面板、5 筛选 tab + 搜索、关注 chips 增删、阈值、置顶/已读/清空、WebAudio 提示音、旧存档迁移）；② 关注 ＋（`web/ui.js` 行情/股票表、`web/v16.js` 事件盘两表、`.wadd.on` + `tr.watched` 行高亮，唯一数据源 `BAKER_ALERTS.watch`）；③ 事件盘收编 `ui.js` 一等板块（`state.mkt` 取 `bin` 时走 `data-m="bin"` 委托，修「进去出不来」：根因是 v16 自绘板块栏缺 `data-act=mkt`）；④ 剧情第一幕信息流全开（`web/unlock.js` 的 `infoTabs()` / `inFirstAct()`，`BAKER_UNLOCKS` 发布值仍等于 `unlockList(open)`）；⑤ 设置中心（`web/settings.js` + `web/settings.css`：缩放/分辨率/全屏/无边框/置顶/画质/减少动态/音量/恢复默认，`baker.settings.v1`；`desktop/preload.js` + `main.js` 的 ipc 六通道 `setSize/setFullscreen/setOnTop/setFrame/relaunch/info`，读 `baker-settings.json`）。
-- 测试（本轮实跑）：`settings` 30、`msgcenter` 63、`v1919` 16、`v1918ui` 112、`lobby` 11、`story2ui` 141 全绿；其余 `termui` 27、`story2` 29、`story2b` 48、`story2goals` 93、`story2art` 48、`story2c` 110、`pricemotion` 48 未改动、按上版记录仍绿。
-- 产物：`release\BAKER-TERMINAL-19.19.0.apk` + `BakerTerminal-Setup-19.19.0.exe` + `BakerTerminal-Portable-19.19.0.exe`（三件 byte 数与 sha256 见 `release\SHA256-19.19.0.txt`）+ `SHA256-19.19.0.txt`；三处版本号一致（`sw.js` ×3 = `baker-v19.19.0`、gradle `19190 / 19.19.0`、`package.json` 19.19.0）；`0.5` 表与 `docs\v19.19-消息中心与设置.md` 已回填。
+- 测试（本轮实跑）：`klineexp` 23 全绿；`settings` 30、`msgcenter` 63、`v1919` 16、`v1918ui` 112、`lobby` 11、`story2ui` 141 全绿；其余 `termui` 27、`story2` 29、`story2b` 48、`story2goals` 93、`story2art` 48、`story2c` 110、`pricemotion` 48 未改动、按上版记录仍绿。
+- 产物：`release\BAKER-TERMINAL-19.20.0.apk` + `BakerTerminal-Setup-19.20.0.exe` + `BakerTerminal-Portable-19.20.0.exe`（三件 byte 数与 sha256 见 `release\SHA256-19.19.0.txt`）+ `SHA256-19.19.0.txt`；三处版本号一致（`sw.js` ×3 = `baker-v19.19.0`、gradle `19190 / 19.19.0`、`package.json` 19.19.0）；`0.5` 表与 `docs\v19.19-消息中心与设置.md` 已回填。
 - 踩坑记录（本轮新增）：① 中文文档一律用 `write` 工具或 node `fs` 写，PowerShell here-string 会按 GBK 落盘造成 mojibake；② 本机没有 `pwsh` 7，脚本走 `powershell -NoProfile -ExecutionPolicy Bypass -File`；③ gradle 的 javac 弃用提示走 stderr，会让 `Tee-Object` 流水线 exit 1，但 APK 已正常产出；④ APK 里的中文 docs 文件名用 python `zipfile` 看是 cp437 乱码（历史现象），Android AssetManager 读取正常；⑤ electron-builder 的 asar 里仍残留 `_dbg18.js` / `_s2run.html` / `_tbx-demo.html` 等 4 个开发文件（`/MIR` 不删被 `/XF` 排除的旧文件），下版用白名单清理；⑥ 桌面壳启动前必须清掉环境变量 `ELECTRON_RUN_AS_NODE`，否则 Electron 以 Node 模式秒退。
 - 未做：移动端消息面板 `top:46px` 在窄屏会压住换行顶栏；股票类新闻结案不入消息中心（沿用旧层约定）；设置中心浏览器态无窗口尺寸能力（置灰提示）。
 
 ## 14. 新会话开场白（复制即用）
 
 > 我在 `D:\Baker` 继续做 BAKER TERMINAL（泰拉/塔卫二同人交易模拟游戏，纯前端零依赖）。
-> 当前基线 v19.19.0（消息中心 · 关注 · 事件盘修复 · 第一幕信息流 · 设置中心；自由入口 v=19 稳定线，剧情 2.0 独立存档）
+> 当前基线 v19.20.0（实验性入口 · 实时 K 线引擎 KlineEngine 1.0.0；自由入口 v=19 稳定线，剧情 2.0 独立存档）
 > 起服务用内置 python：`D:\DSH\resources\runtime\primary-runtime\dependencies\python\python.exe -m http.server 8848 --bind 127.0.0.1 --directory D:\Baker\web`；
 > 语法检查与测试用内置 node：`D:\DSH\resources\runtime\primary-runtime\dependencies\node\bin\node.exe`（不在 PATH），剧情四件套 `test/story2.js`、`test/story2b.js`、`test/story2art.js`（静态 47 项）、`test/story2ui.js` 126 项（自带 Edge headless + 8848，CDP 端口 9341）。
 > 规矩：纯前端零依赖、新模块用幂等守卫挂原型、不改定价链（新闻只改 premium 不碰 spot）、新增字段必进 `SAVE_FIELDS`（剧情状态走 `serialize` 里的 `s2`）、存档读写只走 `BakerSave`（剧情 2.0 用 `baker.story2`）、改完必须同步两个壳工程 + 改三处版本号 + 自增 `sw.js` 的 VERSION、所有 web 文件 UTF-8 无 BOM（别用 PowerShell 写中文文件）、新文档记得复制进 `web\docs`。

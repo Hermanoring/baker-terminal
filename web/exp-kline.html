@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BAKER TERMINAL · 实验性入口 · 实时 K 线图驱动引擎</title>
+<link rel="stylesheet" href="terminal-ui.css" />
+<link rel="stylesheet" href="exp-kline-engine.css" />
+<style>
+  body {
+    margin: 0;
+    background: var(--tbx-bg);
+    color: var(--tbx-ink);
+    font: 14px/1.6 "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    letter-spacing: 0.02em;
+  }
+  #top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--tbx-line);
+    background: var(--tbx-panel2);
+    flex-wrap: nowrap;
+  }
+  #brand { font-weight: 600; letter-spacing: 0.18em; color: var(--tbx-acc); }
+  #stats { color: var(--tbx-dim); font-size: 12.5px; }
+  nav { display: flex; gap: 8px; }
+  nav button, .tbx-btn {
+    height: 26px;
+    padding: 0 12px;
+    border: 1px solid var(--tbx-line2);
+    background: transparent;
+    color: var(--tbx-ink);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  nav button:hover, .tbx-btn:hover { border-color: var(--tbx-acc); color: var(--tbx-acc); }
+
+  .wrap {
+    padding: 16px;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  #stage { height: 560px; }
+
+  .side {
+    border: 1px solid var(--tbx-line);
+    background: var(--tbx-panel);
+  }
+  .side h3 {
+    margin: 0;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--tbx-line);
+    background: var(--tbx-panel2);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--tbx-dim);
+  }
+  .side__body { padding: 12px; display: grid; gap: 10px; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .kv span { color: var(--tbx-dim); }
+  .kv b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--tbx-dim); font-size: 12px; line-height: 1.8; }
+  .hint kbd {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 5px;
+    border: 1px solid var(--tbx-line2);
+    background: var(--tbx-panel2);
+    color: var(--tbx-ink);
+    font: 11px/1.5 ui-monospace, Consolas, monospace;
+    text-align: center;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  code {
+    font: 12px/1.7 ui-monospace, Consolas, monospace;
+    color: var(--tbx-cool);
+    background: rgba(111, 168, 184, 0.08);
+    padding: 1px 5px;
+  }
+  .hint pre {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--tbx-line);
+    background: var(--tbx-bg);
+    color: var(--tbx-dim);
+    font: 11.5px/1.7 ui-monospace, Consolas, monospace;
+    overflow-x: auto;
+  }
+  .note {
+    margin-top: 4px;
+    padding-left: 9px;
+    border-left: 2px solid var(--tbx-acc-lo);
+    color: var(--tbx-dim);
+    font-size: 12px;
+  }
+
+  /* 窄屏：顶栏横向滚动，不挤成竖排 */
+  @media (max-width: 760px) {
+    #top { overflow-x: auto; }
+    #top > * { flex: none; }
+    #stats, nav button { white-space: nowrap; }
+    .wrap { padding: 10px; gap: 10px; }
+    #stage { height: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="top">
+  <span id="brand">BAKER TERMINAL</span>
+  <span id="stats">实验性入口<i>/</i>实时 K 线图驱动引擎</span>
+  <nav>
+    <a class="tbx-btn" href="index.html">← 返回大厅</a>
+    <a class="tbx-btn" href="exp-kline-selfcheck.html">引擎自检</a>
+    <a class="tbx-btn" href="docs/v19.20-实验性K线引擎.md">实现说明</a>
+  </nav>
+  <div class="tbx-hud">
+    <span class="tbx-lamp" data-state="run" id="lamp"></span>
+    <span class="tbx-clock" id="clock"></span>
+  </div>
+</div>
+
+<div class="tbx-hazard"></div>
+
+<div class="wrap">
+  <!-- K 线引擎面板 -->
+  <div id="stage"></div>
+
+  <!-- 侧栏：引擎状态与用法 -->
+  <aside class="side">
+    <h3>引擎状态</h3>
+    <div class="side__body">
+      <div class="kv"><span>链路</span><b id="m-link">SIM</b></div>
+      <div class="kv"><span>周期</span><b id="m-tf">1s</b></div>
+      <div class="kv"><span>K 线数</span><b id="m-bars">0</b></div>
+      <div class="kv"><span>可见</span><b id="m-vis">0</b></div>
+      <div class="kv"><span>帧率</span><b id="m-fps">0</b></div>
+      <div class="kv"><span>渲染耗时</span><b id="m-ms">0ms</b></div>
+      <div class="row">
+        <button class="tbx-btn" id="btn-pause" type="button">暂停行情</button>
+        <button class="tbx-btn" id="btn-inject" type="button">注入外部 tick</button>
+        <button class="tbx-btn" id="btn-theme" type="button">换主题</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="side">
+    <h3>操作说明</h3>
+    <div class="side__body">
+      <div class="hint">
+        <kbd>滚轮</kbd> 以光标为锚缩放 · <kbd>拖拽</kbd> 往回看历史 ·
+        <kbd>双击</kbd> 复位视图 · <kbd>←</kbd><kbd>→</kbd> 平移（配合 <kbd>Shift</kbd> 加速）·
+        <kbd>+</kbd><kbd>-</kbd> 缩放 · <kbd>0</kbd> 复位 · <kbd>End</kbd> 回到最新 ·
+        <kbd>Esc</kbd> 收起十字线。触屏支持拖拽与双指捏合。
+      </div>
+      <div class="note">
+        行情停止后引擎会彻底停帧（空闲零 CPU）；末价 2.6 秒内的呼吸光点结束同样停帧。
+      </div>
+    </div>
+  </aside>
+
+  <aside class="side">
+    <h3>接入方式</h3>
+    <div class="side__body">
+      <div class="hint">外部行情源推 tick（引擎自动按周期聚合）：</div>
+      <pre>panel.pushTick({ t: Date.now(), p: 128.42, v: 30 })</pre>
+      <div class="hint" style="margin-top:8px">直连 WebSocket（协议可自定义）：</div>
+      <pre>const feed = new KlineEngine.WSFeed({
+  url: 'wss://example/quotes',
+  parse: msg =&gt; JSON.parse(msg)   // [{t,o,h,l,c,v}]
+})
+KlineEngine.createPanel('#stage', { feed })</pre>
+      <div class="hint" style="margin-top:8px">
+        支持的报文形态：<code>{t,o,h,l,c,v}</code>、<code>{t,p,v}</code>（tick）、数组批量。
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="exp-kline-engine.js"></script>
+<script>
+(function () {
+  /* ---- 模拟行情源：可复现、可暂停 ---- */
+  var feed = new KlineEngine.MockFeed({ intervalMs: 1000, tickMs: 120, seed: 20260115 });
+
+  var panel = KlineEngine.createPanel('#stage', {
+    feed: feed,
+    symbol: 'TUL-3 · 龙门期货 / 现货',
+    history: 260
+  });
+
+  /* ---- 侧栏指标 ---- */
+  var m = {
+    link: document.getElementById('m-link'),
+    tf: document.getElementById('m-tf'),
+    bars: document.getElementById('m-bars'),
+    vis: document.getElementById('m-vis'),
+    fps: document.getElementById('m-fps'),
+    ms: document.getElementById('m-ms')
+  };
+
+  panel.chart.on('render', function (st) {
+    m.bars.textContent = st.bars;
+    m.vis.textContent = st.visible;
+    m.fps.textContent = st.fps || '—';
+    m.ms.textContent = st.renderMs.toFixed(2) + 'ms';
+  });
+
+  panel.chart.on('state', function () {
+    var tf = ['1s', '5s', '15s', '1m', '5m'];
+    var idx = [1000, 5000, 15000, 60000, 300000].indexOf(panel.chart.intervalMs);
+    m.tf.textContent = idx >= 0 ? tf[idx] : (panel.chart.intervalMs / 1000) + 's';
+  });
+
+  /* ---- 顶栏时钟与状态灯 ---- */
+  setInterval(function () {
+    var d = new Date();
+    document.getElementById('clock').innerHTML =
+      'D01 · <b>' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) {
+        return n < 10 ? '0' + n : n;
+      }).join(':') + '</b>';
+  }, 1000);
+
+  /* ---- 侧栏按钮 ---- */
+  var btnPause = document.getElementById('btn-pause');
+  btnPause.addEventListener('click', function () {
+    panel.togglePause();
+    var paused = feed.isPaused();
+    btnPause.textContent = paused ? '继续行情' : '暂停行情';
+    document.getElementById('lamp').setAttribute('data-state', paused ? 'warn' : 'run');
+    m.link.textContent = paused ? 'PAUSED' : 'SIM';
+  });
+
+  document.getElementById('btn-inject').addEventListener('click', function () {
+    var last = panel.chart.series.last();
+    var base = last ? last.c : 128.4;
+    panel.pushTick({ t: Date.now(), p: base * (1 + (Math.random() - 0.5) * 0.004), v: 20 + Math.random() * 40 });
+  });
+
+  var themed = false;
+  document.getElementById('btn-theme').addEventListener('click', function () {
+    themed = !themed;
+    var stage = document.getElementById('stage');
+    stage.setAttribute('data-theme', themed ? 'graphite' : 'tbx');
+    panel.chart.refreshTheme();
+  });
+})();
+</script>
+</body>
+</html>

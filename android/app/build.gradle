@@ -10,8 +10,8 @@ android {
         applicationId "ai.baker.terminal"
         minSdk 24
         targetSdk 34
-        versionCode 19190
-        versionName "19.19.0"
+        versionCode 19200
+        versionName "19.20.0"
         // 绾湰鍦?WebView 搴旂敤锛氫笉鍚换浣曞師鐢?ABI 搴擄紝鍗曚竴 APK 閫氬悆鎵€鏈夎澶?        ndk { abiFilters.clear() }
     }
 

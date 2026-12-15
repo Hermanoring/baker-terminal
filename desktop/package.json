@@ -1,7 +1,7 @@
 {
   "name": "baker-terminal",
   "productName": "BakerTerminal",
-  "version": "19.19.0",
+  "version": "19.20.0",
   "description": "BAKER TERMINAL - Terra / Talos-II joint trading terminal",
   "main": "main.js",
   "author": "Baker",

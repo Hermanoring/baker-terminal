@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BAKER TERMINAL · 实验性入口 · K 线引擎验收自检</title>
+<link rel="stylesheet" href="terminal-ui.css" />
+<link rel="stylesheet" href="exp-kline-engine.css" />
+<script>window.__err = []; window.addEventListener('error', function (e) { window.__err.push(String(e.message)); });</script>
+<style>
+  body { margin: 0; background: var(--tbx-bg); color: var(--tbx-ink); font: 13px/1.7 "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+  #top { display: flex; align-items: center; gap: 18px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--tbx-line); background: var(--tbx-panel2); flex-wrap: nowrap; }
+  #brand { font-weight: 600; letter-spacing: .18em; color: var(--tbx-acc); }
+  #stats { color: var(--tbx-dim); font-size: 12.5px; }
+  #stats i { font-style: normal; color: var(--tbx-line2); }
+  nav { display: flex; gap: 8px; }
+  nav button { height: 26px; padding: 0 12px; border: 1px solid var(--tbx-line2); background: transparent; color: var(--tbx-ink); font: inherit; font-size: 12px; cursor: pointer; }
+  #wrap { padding: 16px; display: grid; gap: 14px; }
+  #stage { height: 460px; }
+  pre { margin: 0; padding: 18px; white-space: pre-wrap; font: 12.5px/1.9 ui-monospace, Consolas, monospace; }
+  .ok { color: var(--tbx-green); } .bad { color: var(--tbx-red); } .muted { color: var(--tbx-dim); }
+  .sum { padding: 10px 18px; border: 1px solid var(--tbx-line); background: var(--tbx-panel); font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <span id="brand">BAKER TERMINAL</span>
+  <span id="stats">实验性入口<i>/</i>K 线引擎 · 验收自检</span>
+  <nav><a class="tbx-btn" href="index.html">← 返回大厅</a><a class="tbx-btn" href="exp-kline.html">进入实验入口</a></nav>
+</div>
+<div class="tbx-hazard"></div>
+<div id="wrap">
+  <div id="stage"></div>
+  <div class="sum" id="sum">运行中…</div>
+  <pre id="out"></pre>
+</div>
+
+<script src="exp-kline-engine.js"></script>
+<script>
+(async function () {
+  var results = [];
+  function check(name, pass, detail) {
+    results.push({ name: name, pass: !!pass, detail: detail == null ? '' : String(detail) });
+  }
+  function near(a, b, eps) { return Math.abs(a - b) <= (eps == null ? 1e-6 : eps); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  var out = document.getElementById('out');
+  function flush() {
+    var pass = 0, html = '';
+    for (var i = 0; i < results.length; i++) {
+      if (results[i].pass) pass++;
+      html += (results[i].pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>') +
+        '  ' + results[i].name +
+        (results[i].detail ? '  <span class="muted">' + results[i].detail + '</span>' : '') + '\n';
+    }
+    out.innerHTML = html;
+    document.getElementById('sum').innerHTML =
+      '<span class="' + (pass === results.length ? 'ok' : 'bad') + '">' + pass + ' / ' + results.length + ' 通过</span>' +
+      '<span class="muted">　（数据层 / 渲染 / 交互 / 性能 / 降级）</span>';
+    document.title = (pass === results.length ? 'PASS ' : 'FAIL ') + pass + '/' + results.length + ' · K 线引擎自检';
+  }
+
+  /* ================================================================
+   * A · 数据层：Series / 指标 / 聚合
+   * ============================================================== */
+  var E = window.KlineEngine;
+
+  var s1 = new E.Series(4);
+  for (var i = 0; i < 10; i++) s1.append({ t: 1000 + i, o: 1, h: 2, l: 0.5, c: 1 + i, v: 10 });
+  check('Series 长度正确', s1.length === 10, 'len=' + s1.length);
+  check('Series 扩容后数据不丢', s1.c[0] === 1 && s1.c[9] === 10, 'c0=' + s1.c[0] + ' c9=' + s1.c[9]);
+  check('Series 容量翻倍生效', s1._cap >= 16, 'cap=' + s1._cap);
+
+  // MA5：手工核对
+  var ind = new E.IndicatorSet(s1, { ma: [5], ema: [3] });
+  var sum5 = 0;
+  for (var k = 5; k <= 9; k++) sum5 += s1.c[k];
+  check('MA5 与手工计算一致', near(ind.maValue(5, 9), sum5 / 5, 1e-9), 'ind=' + ind.maValue(5, 9).toFixed(6) + ' 手算=' + (sum5 / 5).toFixed(6));
+  check('MA 未满周期为 NaN', isNaN(ind.maValue(5, 2)), 'v=' + ind.maValue(5, 2));
+
+  // EMA3 递推核对
+  var k3 = 2 / 4, prev = s1.c[0], expect = s1.c[0];
+  for (var j = 1; j <= 9; j++) { expect = prev + k3 * (s1.c[j] - prev); prev = expect; }
+  check('EMA3 与手工递推一致', near(ind.emaValue(3, 9), expect, 1e-9), 'ind=' + ind.emaValue(3, 9).toFixed(6) + ' 手算=' + expect.toFixed(6));
+
+  // 末位改写后指标应重算且不污染前一位
+  var beforePrev = ind.maValue(5, 8);
+  s1.setLast({ t: 1009, o: 1, h: 2, l: 0.5, c: 20, v: 10 });
+  ind.updateLast(9);
+  check('末位改写后 MA 重算', near(ind.maValue(5, 9), (s1.c[5] + s1.c[6] + s1.c[7] + s1.c[8] + 20) / 5, 1e-9), 'v=' + ind.maValue(5, 9));
+  check('末位改写不影响前一位', near(ind.maValue(5, 8), beforePrev, 1e-9), 'v=' + ind.maValue(5, 8));
+
+  /* ================================================================
+   * B · 面板 + tick 聚合（用独立 chart，避免与实时流竞争）
+   * ============================================================== */
+  var feed = new E.MockFeed({ intervalMs: 1000, tickMs: 50, seed: 7 });
+  var panel = E.createPanel('#stage', { feed: feed, history: 120, symbol: 'SELFTEST' });
+  var chart = panel.chart;
+
+  // 独立的离线 chart：只喂我们自己的 tick，结果确定
+  var soloCanvas = document.createElement('canvas');
+  soloCanvas.style.cssText = 'position:absolute;left:-9999px;width:600px;height:300px';
+  document.body.appendChild(soloCanvas);
+  var solo = new E.Chart(soloCanvas, { intervalMs: 1000 });
+  solo.cssW = 600; solo.cssH = 300; solo._computeLayout();
+
+  var base = solo.series.length;
+  var t0 = Math.floor(Date.now() / 1000) * 1000;
+
+  // 同周期 tick → 更新末根
+  var lastC = solo.series.length ? solo.series.c[solo.series.length - 1] : 100;
+  var lastV = solo.series.length ? solo.series.v[solo.series.length - 1] : 0;
+  var lastH = solo.series.length ? solo.series.h[solo.series.length - 1] : 100;
+  solo.pushTick({ t: t0 + 100, p: lastC + 5, v: 7 });
+  check('同周期 tick 不新增 K 线', solo.series.length === base + 1, 'len=' + solo.series.length);
+  check('同周期 tick 更新收盘', near(solo.series.c[solo.series.length - 1], lastC + 5, 1e-9), 'c=' + solo.series.c[solo.series.length - 1]);
+  check('同周期 tick 更新最高', near(solo.series.h[solo.series.length - 1], Math.max(lastC + 5, lastH), 1e-9), 'h=' + solo.series.h[solo.series.length - 1]);
+  check('同周期 tick 累加成交量', near(solo.series.v[solo.series.length - 1], lastV + 7, 1e-9), 'v=' + solo.series.v[solo.series.length - 1]);
+
+  // 跨周期 tick → 新增一根
+  solo.pushTick({ t: t0 + 1200, p: 111, v: 3 });
+  check('跨周期 tick 新增 K 线', solo.series.length === base + 2, 'len=' + solo.series.length);
+  check('新 K 线时间对齐到周期桶', solo.series.t[solo.series.length - 1] === t0 + 1000, 't=' + solo.series.t[solo.series.length - 1]);
+  check('新 K 线开高低收同值', solo.series.o[solo.series.length - 1] === 111 && solo.series.h[solo.series.length - 1] === 111, 'o=' + solo.series.o[solo.series.length - 1]);
+
+  // 过期 tick 丢弃
+  solo.pushTick({ t: t0 - 60000, p: 999, v: 1 });
+  check('过期 tick 被丢弃', solo.series.length === base + 2 && solo.series.c[solo.series.length - 1] === 111, 'len=' + solo.series.length);
+
+  /* ================================================================
+   * C · 渲染与视口
+   * ============================================================== */
+  var cv = chart.canvas;
+  var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  chart.resize();
+  await sleep(60);
+  function rectOf(el) { var r = el.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }
+  var geo = 'canvas=' + rectOf(cv) + ' stage=' + rectOf(cv.parentNode) + ' panel=' + rectOf(cv.parentNode.parentNode) +
+    ' attr=' + cv.width + 'x' + cv.height + ' client=' + cv.clientWidth + 'x' + cv.clientHeight;
+  var rr = cv.getBoundingClientRect();
+  var dprOk = Math.abs(cv.width - Math.round(rr.width * dpr)) <= 1 &&
+              Math.abs(cv.height - Math.round(rr.height * dpr)) <= 1;
+  check('backing store = CSS × DPR', dprOk,
+    geo + ' dpr=' + dpr);
+
+  await sleep(200);
+  chart._render(performance.now());   // 同步渲染一帧，避免后台标签页 rAF 被节流导致取样偏空
+  var px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  var lit = 0, colored = 0;
+  for (var q = 0; q < px.length; q += 4) {
+    if (px[q + 3] > 0) lit++;
+    if (px[q] > 60 || px[q + 1] > 60) colored++;
+  }
+  check('画布非空白', lit > 1000, 'lit=' + lit);
+  check('画布有彩色元素（K线/指标线）', colored > 200, 'colored=' + colored);
+
+  /* 只扫价格区，找同一列里连续的涨跌色像素 —— 实体必须是真矩形，而不是 1px 细线 */
+  var paneBottom = Math.min(cv.height, Math.round((chart.layout.price.y + chart.layout.price.h) * dpr));
+  var maxRun = 0, runAt = 0;
+  for (var cx = 0; cx < cv.width && maxRun < 40; cx += 2) {
+    var run = 0;
+    for (var cy = 0; cy < paneBottom; cy++) {
+      var off = (cy * cv.width + cx) * 4;
+      var rr = px[off], gg = px[off + 1];
+      var isUp = rr > 110 && rr > gg * 1.5;
+      var isDown = gg > 110 && gg > rr * 1.4;
+      if (isUp || isDown) { run++; if (run > maxRun) { maxRun = run; runAt = cx; } }
+      else run = 0;
+    }
+  }
+  check('K 线实体为真实矩形（高度 > 2px）', maxRun >= 3, 'maxRun=' + maxRun + ' @x=' + runAt);
+
+  // 坐标互逆
+  var err = 0;
+  for (var t = 0; t < 5; t++) {
+    var idx = Math.floor(chart.series.length * 0.3) + t * 7;
+    var x = chart.xOfIndex(idx);
+    err = Math.max(err, Math.abs(chart.indexAtX(x) - idx));
+  }
+  check('indexAtX ↔ xOfIndex 互逆', err < 0.001, 'maxErr=' + err.toFixed(6));
+
+  // 价格刻度
+  var sc = chart._priceScale(chart._visibleRange());
+  check('价格刻度单调递增', sc.ticks.every(function (v, i, a) { return i === 0 || v > a[i - 1]; }), 'n=' + sc.ticks.length);
+  check('价格刻度数量合理 (4~10)', sc.ticks.length >= 4 && sc.ticks.length <= 10, 'n=' + sc.ticks.length);
+  check('价格刻度步长为整齐数', near(sc.step / Math.pow(10, Math.floor(Math.log(sc.step) / Math.LN10)), Math.round(sc.step / Math.pow(10, Math.floor(Math.log(sc.step) / Math.LN10))), 1e-9), 'step=' + sc.step);
+
+  /* ================================================================
+   * D · 交互：缩放 / 平移 / 十字线 / 键盘
+   * ============================================================== */
+  var bs0 = chart.state.barSpacing;
+  var anchorIdx = Math.floor(chart.series.length * 0.5);
+  var anchorX = chart.xOfIndex(anchorIdx);
+  chart.zoomAt(1.5, anchorX);
+  check('缩放改变 barSpacing', chart.state.barSpacing > bs0, 'bs=' + chart.state.barSpacing);
+  check('缩放锚定光标处 K 线', Math.abs(chart.indexAtX(anchorX) - anchorIdx) < 1.2, 'Δ=' + Math.abs(chart.indexAtX(anchorX) - anchorIdx).toFixed(3));
+  for (var z = 0; z < 40; z++) chart.zoomAt(4, anchorX);
+  check('缩放上限钳制 80px', chart.state.barSpacing <= E.MAX_SPACING + 1e-9, 'bs=' + chart.state.barSpacing);
+  for (var z2 = 0; z2 < 60; z2++) chart.zoomAt(0.25, anchorX);
+  check('缩放下限钳制 1.5px', chart.state.barSpacing >= E.MIN_SPACING - 1e-9, 'bs=' + chart.state.barSpacing);
+  chart.resetView();
+  check('复位回到默认间距与跟随', chart.state.barSpacing === E.DEFAULT_SPACING && chart.state.follow === true, 'bs=' + chart.state.barSpacing);
+
+  chart.panBy(20);
+  check('平移后脱离跟随', chart.state.follow === false && chart.state.offset > 0, 'offset=' + chart.state.offset);
+  for (var p2 = 0; p2 < 100; p2++) chart.panBy(50);
+  check('平移上限钳制', chart.state.offset <= chart.series.length - 1 + 1e-9, 'offset=' + chart.state.offset);
+  chart.scrollToLatest();
+  check('回到最新重置 offset', chart.state.offset === 0 && chart.state.follow === true, 'offset=' + chart.state.offset);
+
+  // 十字线
+  var rect = cv.getBoundingClientRect();
+  var hx = chart.xOfIndex(chart.series.length - 3);
+  cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + hx, clientY: rect.top + 60, bubbles: true, pointerId: 1 }));
+  check('十字线命中 K 线索引', chart.state.hoverIndex === chart.series.length - 3, 'hover=' + chart.state.hoverIndex);
+  await sleep(60);
+  var readout = document.querySelector('.klx-readout');
+  check('读数条含开高低收量', /开/.test(readout.textContent) && /高/.test(readout.textContent) && /收/.test(readout.textContent) && /量/.test(readout.textContent), readout.textContent.slice(0, 60));
+  check('读数条含涨跌', /%/.test(readout.textContent), '');
+
+  // 键盘
+  var off0 = chart.state.offset;
+  cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+  check('方向键平移', chart.state.offset !== off0, 'offset=' + chart.state.offset);
+  var bs1 = chart.state.barSpacing;
+  cv.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
+  check('加号缩放', chart.state.barSpacing > bs1, 'bs=' + chart.state.barSpacing);
+  cv.dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true }));
+  check('零键复位', chart.state.barSpacing === E.DEFAULT_SPACING && chart.state.offset === 0, 'bs=' + chart.state.barSpacing);
+
+  // 指标开关
+  chart.toggle('ma', false);
+  check('MA 开关生效', chart.state.showMA === false, '');
+  await sleep(60);
+  check('读数条随 MA 关闭隐藏', !/MA5/.test(document.querySelector('.klx-readout').textContent), '');
+  chart.toggle('ma', true);
+  chart.toggle('vol', false);
+  chart.resize();
+  check('量能关闭后高度归零', chart.layout.vol.h === 0, 'h=' + chart.layout.vol.h);
+  chart.toggle('vol', true);
+  chart.resize();
+  check('量能开启后恢复', chart.layout.vol.h > 0, 'h=' + chart.layout.vol.h);
+
+  /* ================================================================
+   * E · 真实事件路径：滚轮缩放 / 拖拽平移（走真实监听器，不调内部方法）
+   * ============================================================== */
+  chart.resetView();
+  var bsBefore = chart.state.barSpacing;
+  cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, clientX: rect.left + 400, clientY: rect.top + 200, bubbles: true, cancelable: true }));
+  check('滚轮缩放生效（真实事件）', chart.state.barSpacing > bsBefore, 'bs ' + bsBefore.toFixed(1) + ' → ' + chart.state.barSpacing.toFixed(1));
+
+  var offBefore = chart.state.offset;
+  cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: rect.left + 600, clientY: rect.top + 200, bubbles: true, pointerId: 7, isPrimary: true }));
+  cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + 720, clientY: rect.top + 200, bubbles: true, pointerId: 7, isPrimary: true }));
+  cv.dispatchEvent(new PointerEvent('pointerup', { clientX: rect.left + 720, clientY: rect.top + 200, bubbles: true, pointerId: 7, isPrimary: true }));
+  check('拖拽平移生效（真实事件）', chart.state.offset > offBefore && chart.state.follow === false, 'offset ' + offBefore + ' → ' + chart.state.offset);
+  cv.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  check('双击复位（真实事件）', chart.state.offset === 0 && chart.state.follow === true, 'offset=' + chart.state.offset);
+
+  // 双指捏合：张开 = 放大（每根 K 线占的像素变多）
+  chart.resetView();
+  var bsPinch = chart.state.barSpacing;
+  cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: rect.left + 400, clientY: rect.top + 200, bubbles: true, pointerId: 11, isPrimary: true }));
+  cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: rect.left + 500, clientY: rect.top + 200, bubbles: true, pointerId: 12, isPrimary: false }));
+  cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + 340, clientY: rect.top + 200, bubbles: true, pointerId: 11, isPrimary: true }));
+  cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + 560, clientY: rect.top + 200, bubbles: true, pointerId: 12, isPrimary: false }));
+  check('双指张开 = 放大', chart.state.barSpacing > bsPinch, 'bs ' + bsPinch.toFixed(1) + ' → ' + chart.state.barSpacing.toFixed(1));
+  cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + 460, clientY: rect.top + 200, bubbles: true, pointerId: 11, isPrimary: true }));
+  cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + 470, clientY: rect.top + 200, bubbles: true, pointerId: 12, isPrimary: false }));
+  check('双指收拢 = 缩小', chart.state.barSpacing < bsPinch, 'bs=' + chart.state.barSpacing.toFixed(1));
+  cv.dispatchEvent(new PointerEvent('pointerup', { clientX: rect.left + 460, clientY: rect.top + 200, bubbles: true, pointerId: 11 }));
+  cv.dispatchEvent(new PointerEvent('pointerup', { clientX: rect.left + 470, clientY: rect.top + 200, bubbles: true, pointerId: 12 }));
+  chart.resetView();
+
+  /* ================================================================
+   * F · 时序防护：重复 / 乱序的 K 线不会污染序列
+   * ============================================================== */
+  var seq = new E.Chart(document.createElement('canvas'), { intervalMs: 1000 });
+  seq.setBars([{ t: 1000, o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }]);
+  seq.pushBar({ t: 2000, o: 2, h: 3, l: 1, c: 2.5, v: 20 });
+  check('新 K 线正常追加', seq.series.length === 2, 'len=' + seq.series.length);
+  seq.pushBar({ t: 2000, o: 2, h: 3.5, l: 1, c: 2.9, v: 25 });
+  check('同根重复推送不新增', seq.series.length === 2, 'len=' + seq.series.length);
+  check('同根重复推送合并高低价', seq.series.h[1] === 3.5 && seq.series.l[1] === 1 && seq.series.c[1] === 2.9, 'h=' + seq.series.h[1] + ' c=' + seq.series.c[1]);
+  seq.pushBar({ t: 500, o: 9, h: 9, l: 9, c: 9, v: 9 });
+  check('乱序 K 线被丢弃', seq.series.length === 2 && seq.series.c[1] === 2.9, 'len=' + seq.series.length);
+
+  /* ================================================================
+   * G · WebSocket 适配器：用假 socket 跑通 连接 → 收报文 → 驱动引擎
+   * ============================================================== */
+  var FakeWS = function (url) {
+    this.url = url; this.onopen = null; this.onclose = null;
+    this.onerror = null; this.onmessage = null; this.closed = false;
+    FakeWS.instances.push(this);
+  };
+  FakeWS.instances = [];
+  FakeWS.prototype.close = function () { this.closed = true; if (this.onclose) this.onclose({}); };
+  var realWS = window.WebSocket;
+  window.WebSocket = FakeWS;
+  var wsFeed = new E.WSFeed({ url: 'wss://example.test/quotes' });
+  var wsBars = [], wsTicks = [];
+  wsFeed.on('bar', function (b) { wsBars.push(b); });
+  wsFeed.on('tick', function (t) { wsTicks.push(t); });
+  wsFeed.start();
+  var sock = FakeWS.instances[0];
+  check('WSFeed 建立连接', !!sock && sock.url === 'wss://example.test/quotes', sock ? sock.url : 'none');
+  if (sock && sock.onopen) sock.onopen();
+  sock.onmessage({ data: JSON.stringify({ t: 1700000000000, o: 10, h: 12, l: 9, c: 11, v: 100 }) });
+  sock.onmessage({ data: JSON.stringify({ t: 1700000000500, p: 11.5, v: 5 }) });
+  sock.onmessage({ data: JSON.stringify([{ t: 1700000001000, o: 11, h: 13, l: 10, c: 12, v: 60 }]) });
+  check('WS 解析：整根 K 线', wsBars.length === 2 && wsBars[0].c === 11 && wsBars[1].c === 12, 'bars=' + wsBars.length);
+  check('WS 解析：tick 形态', wsTicks.length === 1 && wsTicks[0].p === 11.5, 'ticks=' + wsTicks.length);
+  wsFeed.stop();
+  window.WebSocket = realWS;
+
+  // 断线重连
+  window.WebSocket = FakeWS;
+  var wsFeed2 = new E.WSFeed({ url: 'wss://example.test/reconnect', retryMs: 20 });
+  wsFeed2.start();
+  var sock2 = FakeWS.instances[FakeWS.instances.length - 1];
+  var instBefore = FakeWS.instances.length;
+  if (sock2 && sock2.onclose) sock2.onclose({});
+  await sleep(200);
+  check('WS 断线后自动重连', FakeWS.instances.length > instBefore,
+    'instances ' + instBefore + ' → ' + FakeWS.instances.length);
+  wsFeed2.stop();
+  window.WebSocket = realWS;
+
+  /* ================================================================
+   * H · 跨分幅裁剪：MA / 末价线不得溢出到量能区
+   * ============================================================== */
+  chart.resetView();
+  chart.panBy(chart.series.length - 1);      // 拉到最左，让末价远在量程之外
+  chart._render(performance.now());
+  var clipPx = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  var priceBottom = Math.round((chart.layout.price.y + chart.layout.price.h) * dpr);
+  var volBottom = Math.min(cv.height, Math.round(chart.layout.plotBottom * dpr));
+  var plotWDev = Math.round(chart.layout.price.w * dpr);   // 右侧价格轴的价签不计入
+  var spill = 0;
+  for (var sy = priceBottom; sy < volBottom; sy++) {
+    for (var sx = 0; sx < plotWDev; sx += 2) {
+      var so = (sy * cv.width + sx) * 4;
+      var sr = clipPx[so], sg = clipPx[so + 1], sb = clipPx[so + 2];
+      var maYellow = sr > 200 && sg > 200 && sb < 120;      // MA5 / 末价线（终端黄）
+      var maBlue = sb > 150 && sr < 160 && sg < 200;        // MA10（冷蓝）
+      if (maYellow || maBlue) spill++;
+    }
+  }
+  check('指标线不溢出到量能区（分幅裁剪）', spill === 0, 'spill=' + spill);
+
+  // 往回翻看时，指标线也必须落在价格量程内（不能被裁在分幅边缘）
+  var sc2 = chart._scale;
+  var maOut = 0;
+  var r2 = chart._visibleRange();
+  for (var mi = 0; mi < chart.ind.maPeriods.length; mi++) {
+    var mp = chart.ind.maPeriods[mi];
+    for (var mk = r2.from; mk <= r2.to; mk++) {
+      var mv = chart.ind.maValue(mp, mk);
+      if (!isFinite(mv)) continue;
+      if (mv < sc2.min || mv > sc2.max) maOut++;
+    }
+  }
+  check('回看时指标线不超量程', maOut === 0, '越界点=' + maOut + ' 量程=' + sc2.min + '~' + sc2.max);
+  chart.scrollToLatest();
+
+  /* ================================================================
+   * J · 窄容器：面板嵌进 360px 宽的容器时不得横向溢出、读数与实时灯不得打架
+   * ============================================================== */
+  var narrowBox = document.createElement('div');
+  narrowBox.style.cssText = 'width:360px;height:420px;margin-top:16px';
+  document.body.appendChild(narrowBox);
+  var narrowPanel = E.createPanel(narrowBox, { feed: new E.MockFeed({ intervalMs: 1000, tickMs: 200, seed: 11 }), history: 80 });
+  await sleep(120);
+  narrowPanel.chart.resize();
+  var nReadout = narrowBox.querySelector('.klx-readout').getBoundingClientRect();
+  var nLive = narrowBox.querySelector('.klx-live');
+  var nLiveRect = nLive.getBoundingClientRect();
+  var nBadgeVisible = getComputedStyle(nLive).display !== 'none';
+  check('窄容器不横向溢出', narrowBox.scrollWidth <= narrowBox.clientWidth + 1,
+    'scroll=' + narrowBox.scrollWidth + ' client=' + narrowBox.clientWidth);
+  check('窄容器画布仍有有效尺寸', narrowPanel.chart.canvas.clientWidth > 100 && narrowPanel.chart.canvas.clientHeight > 100,
+    narrowPanel.chart.canvas.clientWidth + 'x' + narrowPanel.chart.canvas.clientHeight);
+  check('窄容器读数与实时灯不重叠',
+    !nBadgeVisible || nReadout.right <= nLiveRect.left + 1,
+    'badge=' + (nBadgeVisible ? '显示' : '隐藏') + ' readout.right=' + Math.round(nReadout.right) + ' live.left=' + Math.round(nLiveRect.left));
+  var nStageEl = narrowBox.querySelector('.klx-stage');
+  var nStage = nStageEl.getBoundingClientRect();
+  var nAxisLeft = nStage.left + narrowPanel.chart.layout.price.w;
+  var nReadoutEl = narrowBox.querySelector('.klx-readout');
+  var nVar = getComputedStyle(nStageEl).getPropertyValue('--klx-axis-w');
+  check('窄容器读数不压价格轴刻度', nReadout.right <= nAxisLeft + 1,
+    'readout.right=' + Math.round(nReadout.right) + ' axis.left=' + Math.round(nAxisLeft) +
+    ' maxWidth=' + getComputedStyle(nReadoutEl).maxWidth + ' axisVar=' + nVar.trim() +
+    ' stageW=' + Math.round(nStage.width));
+  narrowPanel.destroy();
+  narrowBox.remove();
+
+  // 宽面板同样不得压刻度
+  var wStage = cv.parentNode.getBoundingClientRect();
+  var wAxisLeft = wStage.left + chart.layout.price.w;
+  var wReadout = document.querySelector('.klx-readout').getBoundingClientRect();
+  check('读数不压价格轴刻度', wReadout.right <= wAxisLeft + 1,
+    'readout.right=' + Math.round(wReadout.right) + ' axis.left=' + Math.round(wAxisLeft));
+
+  /* ================================================================
+   * I · 面板 / 工具条 / 状态栏
+   * ============================================================== */
+  var tfs = document.querySelectorAll('.klx-btn--tf');
+  check('工具条周期按钮 5 个', tfs.length === 5, 'n=' + tfs.length);
+  check('工具条含 MA/EMA/量能 开关', document.querySelectorAll('.klx-btn--toggle').length === 3, 'n=' + document.querySelectorAll('.klx-btn--toggle').length);
+  check('状态栏含帧率', /fps/.test(document.querySelector('.klx-status').textContent), document.querySelector('.klx-status').textContent);
+  check('画布有可访问性标注', cv.getAttribute('role') === 'img' && !!cv.getAttribute('aria-label') && cv.getAttribute('tabindex') === '0', cv.getAttribute('role') + ' / ' + cv.getAttribute('tabindex'));
+
+  /* ================================================================
+   * F · 主题 / 降级 / 性能
+   * ============================================================== */
+  check('涨红跌绿取自终端色板', chart.theme.up === '#e04a2a' && chart.theme.down === '#7fc25a', chart.theme.up + ' / ' + chart.theme.down);
+  document.body.classList.add('tbx-motion-off');
+  check('降级档冻结装饰动效', chart._motionEnabled() === false, '');
+  document.body.classList.remove('tbx-motion-off');
+
+  // 性能：5000 根 K 线
+  var big = new E.Chart(document.createElement('canvas'), { capacity: 6000 });
+  var bars = new E.MockFeed({ intervalMs: 1000, seed: 3 }).history(5000);
+  big.setBars(bars);
+  big.canvas.style.width = '900px';
+  big.canvas.style.height = '400px';
+  big.canvas.width = 900; big.canvas.height = 400;
+  big.cssW = 900; big.cssH = 400;
+  big._computeLayout();
+  var tRender = performance.now();
+  big._render(performance.now());
+  var renderMs = performance.now() - tRender;
+  check('5000 根 K 线单帧渲染 < 16ms', renderMs < 16, renderMs.toFixed(2) + 'ms');
+
+  var small = new E.Chart(document.createElement('canvas'), { capacity: 200 });
+  small.setBars(bars.slice(4900));
+  small.canvas.width = 900; small.canvas.height = 400;
+  small.cssW = 900; small.cssH = 400;
+  small._computeLayout();
+  var tSmall = performance.now();
+  small._render(performance.now());
+  var smallMs = performance.now() - tSmall;
+  check('视口裁剪生效：5000 根与 100 根耗时同量级',
+    renderMs < Math.max(16, smallMs * 8),
+    '5000根=' + renderMs.toFixed(2) + 'ms · 100根=' + smallMs.toFixed(2) + 'ms');
+
+  // 空闲停帧：暂停行情后，脉冲结束再观察
+  feed.pause();
+  await sleep(3000);
+  var f0 = chart._stats.frames;
+  await sleep(600);
+  var f1 = chart._stats.frames;
+  check('行情停止后彻底停帧（空闲零 CPU）', f1 - f0 <= 1, 'Δframes=' + (f1 - f0));
+  feed.resume();
+  var f2 = chart._stats.frames;
+  // 后台标签页的 rAF 会被节流到 ~1fps，这里轮询等待出帧而不是死等固定时长
+  for (var w = 0; w < 25 && f2 <= f1; w++) { await sleep(120); f2 = chart._stats.frames; }
+  check('恢复行情后继续出帧', f2 > f1, 'frames ' + f1 + ' → ' + f2);
+
+  /* ================================================================
+   * G · 错误
+   * ============================================================== */
+  check('全程无 JS 报错', window.__err.length === 0, window.__err.join(' | '));
+
+  flush();
+  window.__klineSelfCheck = { total: results.length, passed: results.filter(function (r) { return r.pass; }).length, results: results };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+/* ============================================================================
+ * Baker Terminal · 实时 K 线图驱动引擎 · 皮肤层
+ * ----------------------------------------------------------------------------
+ * 色板唯一来源：Canvas 侧的颜色由 JS 从本文件的 CSS 变量读取
+ * （--klx-* ），改一处即可整体换肤；DOM 侧直接用同一批变量。
+ *
+ * 默认主题 tbx 与 terminal-ui.css 的 --tbx-* 同源：
+ *   底 #0b0c08 / 面板 #14150f / 缝线 #33352a / 墨 #cfc7b4 / 警示黄 #f5e300
+ *   涨红 #e04a2a / 跌绿 #7fc25a / 冷蓝 #6fa8b8
+ *
+ * 另备主题 graphite（更中性的石墨灰），用 data-theme="graphite" 切换。
+ * ========================================================================== */
+
+.klx {
+  /* ---- 色板（Canvas 与 DOM 共用） ---- */
+  --klx-bg:        #0b0c08;
+  --klx-bg-top:    #101108;
+  --klx-bg-bottom: #08090a;
+  --klx-grid:      #33352a;
+  --klx-line:      #33352a;
+  --klx-line2:     #4a4c3a;
+  --klx-ink:       #cfc7b4;
+  --klx-dim:       #8b8979;
+  --klx-acc:       #f5e300;
+  --klx-acc-lo:    #8a8100;
+  --klx-up:        #e04a2a;
+  --klx-down:      #7fc25a;
+  --klx-cool:      #6fa8b8;
+  --klx-ma2:       #6fa8b8;   /* MA10 线色（与 MA5 拉开） */
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;      /* 放进 auto 高度容器时也不会塌陷 */
+  min-width: 0;
+  container-type: inline-size;   /* 窄屏断点按「面板自身宽度」判定，而非视口 */
+  container-name: klx;
+  background: var(--klx-bg);
+  border: 1px solid var(--klx-line);
+  color: var(--klx-ink);
+  font: 13px/1.5 "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.klx[data-theme="graphite"] {
+  --klx-bg:        #0d0f12;
+  --klx-bg-top:    #14171c;
+  --klx-bg-bottom: #090a0d;
+  --klx-grid:      #2a2f36;
+  --klx-line:      #2a2f36;
+  --klx-line2:     #3c434d;
+  --klx-ink:       #d6dae0;
+  --klx-dim:       #858d98;
+  --klx-acc:       #4ea1ff;
+  --klx-acc-lo:    #2c5f96;
+  --klx-up:        #f05a4a;
+  --klx-down:      #34c08a;
+  --klx-cool:      #7fb2e8;
+  --klx-ma2:       #e0a458;
+}
+
+/* ======================================================================
+ * 工具条
+ * ==================================================================== */
+
+.klx-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: var(--tbx-panel2, #1c1d15);
+  border-bottom: 1px solid var(--klx-line);
+}
+
+.klx-bar__grp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.klx-bar__sp { flex: 1 1 auto; }
+
+.klx-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--klx-line2);
+  background: transparent;
+  color: var(--klx-dim);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.klx-btn:hover {
+  border-color: var(--klx-acc);
+  color: var(--klx-acc);
+}
+
+.klx-btn:focus-visible {
+  outline: 1px solid var(--klx-acc);
+  outline-offset: 1px;
+}
+
+.klx-btn.is-on {
+  border-color: var(--klx-acc);
+  color: var(--klx-acc);
+  background: rgba(245, 227, 0, 0.08);
+}
+
+.klx-btn--toggle { min-width: 40px; }
+
+/* ======================================================================
+ * 图区
+ * ==================================================================== */
+
+.klx-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--klx-bg);
+}
+
+/* 绝对定位铺满舞台：百分比高度在弹性/auto 父级里解析不稳，绝对定位才是确定值 */
+.klx-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.klx-canvas:focus {
+  outline: none;
+}
+
+.klx-canvas:focus-visible {
+  outline: 1px solid var(--klx-acc);
+  outline-offset: -1px;
+}
+
+/* 读数条：贴在图区左上，浮层不拦鼠标；右侧按价格轴宽度避让 */
+.klx-readout {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 2;
+  box-sizing: border-box;      /* max-width 含内边距，否则会顶到价格轴上 */
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: calc(100% - var(--klx-axis-w, 70px) - 16px);
+  padding: 4px 10px;
+  background: rgba(11, 12, 8, 0.72);
+  border-left: 2px solid var(--klx-acc);
+  color: var(--klx-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.klx-readout__sym {
+  color: var(--klx-acc);
+  letter-spacing: 0.1em;
+}
+
+.klx-readout__tf {
+  color: var(--klx-dim);
+}
+
+.klx-readout__row,
+.klx-readout__ind {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.klx-readout i {
+  font-style: normal;
+  color: var(--klx-dim);
+  margin-left: 6px;
+}
+
+.klx-readout b {
+  font-weight: 500;
+  color: var(--klx-ink);
+}
+
+.klx-readout .up   { color: var(--klx-up); }
+.klx-readout .down { color: var(--klx-down); }
+.klx-readout .flat { color: var(--klx-dim); }
+
+.klx-readout__chg {
+  font-weight: 500;
+}
+
+.klx-readout__ind--ema b { color: var(--klx-cool); }
+
+/* 实时指示灯 */
+.klx-live {
+  position: absolute;
+  top: 8px;
+  right: calc(var(--klx-axis-w, 70px) + 8px);
+  z-index: 2;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--klx-line2);
+  background: rgba(11, 12, 8, 0.72);
+  color: var(--klx-dim);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  pointer-events: none;
+}
+
+.klx-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--klx-dim);
+}
+
+.klx-live[data-state="live"] { color: var(--klx-acc); border-color: var(--klx-acc-lo); }
+.klx-live[data-state="live"] i {
+  background: var(--klx-acc);
+  animation: klx-pulse 1.6s steps(1, end) infinite;
+}
+
+.klx-live[data-state="paused"] { color: var(--klx-dim); }
+.klx-live[data-state="paused"] i { background: var(--klx-dim); }
+
+@keyframes klx-pulse {
+  0%, 62%, 70%, 100% { opacity: 1; }
+  64% { opacity: 0.2; }
+  67% { opacity: 0.8; }
+}
+
+/* 回到最新：脱离跟随时出现 */
+.klx-follow {
+  position: absolute;
+  right: calc(var(--klx-axis-w, 70px) + 8px);
+  bottom: 30px;
+  z-index: 3;
+  display: none;
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid var(--klx-acc);
+  background: rgba(11, 12, 8, 0.9);
+  color: var(--klx-acc);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.klx-follow.is-on { display: block; }
+
+.klx-follow:hover { background: rgba(245, 227, 0, 0.12); }
+
+/* ======================================================================
+ * 状态栏
+ * ==================================================================== */
+
+.klx-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  border-top: 1px solid var(--klx-line);
+  background: var(--tbx-panel2, #1c1d15);
+  color: var(--klx-dim);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* ======================================================================
+ * 窄屏适配：读数条与实时灯在窄容器里会打架，窄屏下让位给读数
+ * 断点按面板自身宽度判定（容器查询），窄容器嵌在宽屏里同样生效
+ * ==================================================================== */
+
+@container klx (max-width: 620px) {
+  .klx-live { display: none; }
+  .klx-readout {
+    font-size: 11px;
+    gap: 2px 8px;
+  }
+  .klx-follow { right: 8px; bottom: 26px; }
+  .klx-bar { padding: 5px 6px; gap: 6px; }
+  .klx-btn { padding: 0 7px; font-size: 11px; }
+}
+
+@media (max-width: 620px) {
+  .klx-live { display: none; }
+  .klx-readout {
+    font-size: 11px;
+    gap: 2px 8px;
+  }
+  .klx-follow { right: 8px; bottom: 26px; }
+  .klx-bar { padding: 5px 6px; gap: 6px; }
+  .klx-btn { padding: 0 7px; font-size: 11px; }
+}
+
+/* ======================================================================
+ * 降级：两档都能冻结
+ * ==================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .klx *, .klx *::before, .klx *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body.tbx-motion-off .klx *,
+body.tbx-motion-off .klx *::before,
+body.tbx-motion-off .klx *::after {
+  animation: none !important;
+  transition: none !important;
+}
