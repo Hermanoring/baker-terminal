@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAKER TERMINAL · 交易终端</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="泰拉 / 塔卫二联合交易终端：期货、股票、基金与代币、跨期套利、经营产线、四币外汇与事件驱动新闻。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BAKER">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="v3.css">
+<link rel="stylesheet" href="v5.css">
+<link rel="stylesheet" href="v8.css">
+<link rel="stylesheet" href="v9.css">
+<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="v10.css">
+<link rel="stylesheet" href="v11.css">
+<link rel="stylesheet" href="v12.css">
+<link rel="stylesheet" href="v15.css">
+  <link rel="stylesheet" href="v16.css">
+<link rel="stylesheet" href="v14.css">
+<link rel="stylesheet" href="v17.css">
+<link rel="stylesheet" href="v18.css">
+<link rel="stylesheet" href="v182.css">
+<link rel="stylesheet" href="v18b.css">
+<link rel="stylesheet" href="v18c.css">
+<link rel="stylesheet" href="v18s.css">
+<link rel="stylesheet" href="v18f.css">
+<link rel="stylesheet" href="v19.css">
+<link rel="stylesheet" href="v193.css">
+<link rel="stylesheet" href="v18n.css">
+  <link rel="stylesheet" href="v195.css">
+<link rel="stylesheet" href="v196.css">
+<link rel="stylesheet" href="v197.css">
+<link rel="stylesheet" href="v198.css">
+<link rel="stylesheet" href="v199.css">
+<link rel="stylesheet" href="v1100.css">
+<link rel="stylesheet" href="v1911.css">
+<link rel="stylesheet" href="v1912.css">
+<link rel="stylesheet" href="story2.css">
+<link rel="stylesheet" href="story2-art.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="ef-theme.css">
+<link rel="stylesheet" href="ef-theme2.css">
+<link rel="stylesheet" href="terminal-ui.css">
+<link rel="stylesheet" href="fx-price.css">
+<style>
+/* ── v19.18 开屏动画补全（不改 ef-theme.js / ef-theme2.css 源文件，只在这里覆写节奏）──
+   JS 侧进度 780-1950ms 就收尾，而 CSS 入场最长 2.75s，过去每次必砍尾。
+   这里把入场总时长压到 ~1.0s，收尾改成渐隐：播得完整、可跳过、跳过后不回流也不挡点击。 */
+#ef-boot{pointer-events:auto}                       /* 开屏期间自己吃点击，不再穿透到下面的按钮 */
+#ef-boot .ef-boot-grid{animation-duration:.62s}
+#ef-boot .ef-boot-stripe,#ef-boot .ef-boot-stripe-b{animation-duration:.46s}
+#ef-boot .ef-boot-hex{animation-duration:6s}
+#ef-boot .ef-boot-mark{animation-duration:.94s}
+#ef-boot .ef-boot-title{animation-duration:.72s}
+#ef-boot .ef-boot-sub{animation-duration:.72s;animation-delay:.08s}
+#ef-boot .ef-boot-bar{animation-duration:.6s;animation-delay:.12s}
+#ef-boot .ef-boot-bar i{animation-duration:.86s;animation-delay:.12s}
+#ef-boot .ef-boot-pct{animation-duration:.6s;animation-delay:.16s}
+#ef-boot .ef-boot-log{animation-duration:.56s;animation-delay:.24s}
+#ef-boot{transition:opacity .44s ease}
+#ef-boot.ef-boot-fin,#ef-boot.ef-boot-done{display:flex!important;opacity:0!important;pointer-events:none!important}
+/* 顶部时间条上的「已暂停」胶囊（v19.18 默认时间暂停） */
+#rtbar .rtpause{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #6b5716;
+  border-radius:999px;background:rgba(245,227,0,.14);color:#fff45c;font:12px/1.2 inherit;letter-spacing:1px;
+  cursor:pointer;user-select:none;animation:rtpauseIn .18s ease-out}
+#rtbar .rtpause:hover{background:rgba(245,227,0,.26);border-color:#a4881f}
+@keyframes rtpauseIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+</style>
+<script>/* 主终端也放一次开屏：清掉大厅那次留下的 sessionStorage 标记 */try { sessionStorage.removeItem('baker.efboot'); } catch (e) { }</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <b>BAKER TERMINAL</b>
+      <span class="sub" id="mode-badge">单人模式</span>
+      <span class="sub immbadge" id="imm-badge"></span>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="topbtns">
+    <button class="tb" data-act="save">存档</button>
+    <button class="tb" data-act="imm" id="imm-btn" title="沉浸模式：扮演终末地工业管理员">沉浸</button>
+    <button class="tb" data-act="load">读档</button>
+    <a class="back" href="codex.html" target="_blank" rel="noopener" title="百科信息库">百科</a>
+    <a class="back" href="index.html">← 大厅</a>
+  </div>
+</header>
+
+<main>
+  <section class="col col-info">
+    <div class="tabs" data-group="info">
+      <button class="on" data-tab="news">情报流</button>
+      <button data-tab="fc">预测</button>
+      <button data-tab="chan">渠道</button>
+      <button data-tab="macro" id="tab-macro">宏观</button>
+      <button data-tab="world" id="tab-world">世界线</button>
+      <button data-tab="media" id="tab-media">舆论</button>
+      <button data-tab="ops" id="tab-ops">运营</button>
+      <button data-tab="spot" id="tab-spot">现货</button>
+      <button data-tab="kline" id="tab-kline">行情</button>
+      <button data-tab="fx" id="tab-fx">交易所</button>
+      <button data-tab="city" id="tab-city">城市</button>
+      <button data-tab="ar">档案库</button>
+    </div>
+    <div class="pane" id="pane-news"></div>
+    <div class="pane hide" id="pane-fc"></div>
+    <div class="pane hide" id="pane-chan"></div>
+    <div class="pane hide" id="pane-macro"></div>
+    <div class="pane hide" id="pane-world"></div>
+    <div class="pane hide" id="pane-media"></div>
+    <div class="pane hide" id="pane-ops"></div>
+    <div class="pane hide" id="pane-spot"></div>
+    <div class="pane hide" id="pane-kline"></div>
+    <div class="pane hide" id="pane-fx"></div>
+<div class="pane hide" id="pane-city"></div>
+    <div class="pane hide" id="pane-ar"></div>
+  </section>
+
+  <section class="col col-market">
+    <div class="pane" id="pane-market"></div>
+  </section>
+
+  <section class="col col-side">
+    <div class="tabs" data-group="side">
+      <button class="on" data-tab="pos">持仓</button>
+      <button data-tab="risk">风控</button>
+      <button data-tab="books" id="tab-books">账本</button>
+      <button data-tab="co">公司</button>
+      <button data-tab="factory" id="tab-factory">工厂</button>
+      <button data-tab="log">日志</button>
+    </div>
+    <div class="pane" id="pane-pos"></div>
+    <div class="pane hide" id="pane-risk"></div>
+    <div class="pane hide" id="pane-books"></div>
+    <div class="pane hide" id="pane-co"></div>
+    <div class="pane hide" id="pane-factory"></div>
+    <div class="pane hide" id="pane-log"></div>
+  </section>
+</main>
+
+<footer id="bottom">
+  <button id="btn-next">推进回合 ▸</button>
+  <span id="rtbar" class="hide"></span>
+  <span id="hint"></span>
+</footer>
+
+<div id="modal" class="hide"></div>
+
+<script src="data.js"></script>
+<script src="data9.js"></script>
+<script src="data11.js"></script>
+<script src="data12.js"></script>
+<script src="engine.js"></script>
+<script src="engine6.js"></script>
+<script src="engine8.js"></script>
+<script src="engine9.js"></script>
+<script src="engine11.js"></script>
+<script src="engine12.js"></script>
+<script src="save.js"></script>
+<script src="ui8.js"></script>
+<script src="alerts.js"></script>
+<script src="settings.js"></script>
+<script src="ui9.js"></script>
+<script src="ui.js"></script>
+<script src="v10.js"></script>
+<script src="ui11.js"></script>
+<script src="v15.js"></script>
+  <script src="v16.js"></script>
+<script src="data17.js"></script>
+<script src="data182.js"></script>
+<script src="data18b.js"></script>
+<script src="data18c.js"></script>
+<script src="data18s.js"></script>
+<script src="data18f.js"></script>
+<script src="data18n.js"></script>
+<script src="data19.js"></script>
+<script src="v17.js"></script>
+  <script src="v16ops.js"></script>
+<script src="v14.js"></script>
+<script src="ui12.js"></script>
+<script src="pwa.js"></script>
+<script src="data18.js"></script>
+<script src="engine18.js"></script>
+<script src="engine18b.js"></script>
+<script src="engine18c.js"></script>
+<script src="engine18s.js"></script>
+<script src="engine18f.js"></script>
+<script src="engine19.js"></script>
+<script src="engine19b.js"></script>
+<script src="ui18.js"></script>
+<script src="v182.js"></script>
+<script src="ui18b.js"></script>
+<script src="ui18c.js"></script>
+<script src="ui18s.js"></script>
+<script src="ui18f.js"></script>
+<script src="ui19.js"></script>
+<script src="ui19b.js"></script>
+<script src="v193k.js"></script>
+<script src="ui193k.js"></script>
+<script src="v193.js"></script>
+<script src="v18n.js"></script>
+  <script src="data195.js"></script>
+  <script src="engine195.js"></script>
+  <script src="ui195.js"></script>
+<script src="data196.js"></script>
+<script src="engine196.js"></script>
+<script src="ui196.js"></script>
+<script src="engine197.js"></script>
+<script src="ui197.js"></script>
+<script src="engine198.js"></script>
+<script src="ui198.js"></script>
+<script src="engine199.js"></script>
+<script src="ui199.js"></script>
+<script src="engine1100.js"></script>
+<script src="ui1100.js"></script>
+<script src="data1911.js"></script>
+<script src="ui1911.js"></script>
+<script src="data1912.js"></script>
+<script src="ui1912.js"></script>
+<script src="engine-story2.js"></script>
+<script src="data-story2.js"></script>
+<script src="data-story2-art.js"></script>
+<script src="ui-story2.js"></script>
+<script src="story2-bridge.js"></script>
+<script src="ef-theme.js"></script>
+<script src="terminal-fx.js"></script>
+<script src="terminal-app.js"></script>
+<script src="fx-price.js"></script>
+<script>
+/* ── v19.18 开屏动画补全（控制器）────────────────────────────────────────
+   CSS 侧入场已压到 ~1.0s（见 head 里的 <style>）。这里负责收尾：
+   · 播完 1060ms 后 100% / READY + 渐隐 440ms + 摘掉节点（不回流、不遮挡）
+   · 期间任意 pointerdown / keydown 立即「跳过」，同样渐隐摘除
+   · ef-theme.js 自己的 removeChild 先跑也没关系（detached 节点 remove 是空操作）*/
+(function () {
+  function start() {
+    var el = document.getElementById('ef-boot');
+    if (!el || el.__done18) return;
+    el.__done18 = true;
+    var fin = false, hold = 0;
+    var pct = el.querySelector('.ef-boot-pct');
+    var log = el.querySelector('.ef-boot-log');
+    function end(skipped) {
+      if (fin) return; fin = true;
+      try {
+        document.removeEventListener('pointerdown', onSkip, true);
+        document.removeEventListener('keydown', onSkip, true);
+      } catch (e) { }
+      el.classList.add('ef-boot-fin');
+      if (skipped) el.classList.add('ef-boot-done');
+      /* ef-theme.js 的计数器还会跑：把 100% / READY 钉住，避免渐隐时数字回跳 */
+      hold = setInterval(function () {
+        try {
+          if (pct) pct.textContent = 'LOADING 100%';
+          if (log) log.textContent = skipped ? 'SKIPPED · READY' : 'READY.';
+        } catch (e) { }
+      }, 40);
+      setTimeout(function () {
+        clearInterval(hold);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }, skipped ? 220 : 520);
+    }
+    function onSkip() { end(true); }
+    try {
+      document.addEventListener('pointerdown', onSkip, true);
+      document.addEventListener('keydown', onSkip, true);
+    } catch (e) { }
+    setTimeout(function () { end(false); }, 1060);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
+  else setTimeout(start, 0);
+})();
+</script>
+<script>
+/* ── v19.18 板块锁：只有剧情 2.0 会话（?story2=1）才加载 unlock.js ──
+   自由 / 无限模式与 story.html 不带 story2=1，因此那边所有板块全开。 */
+(function () {
+  var story = false;
+  try { story = new URLSearchParams(location.search).get('story2') === '1'; } catch (e) { }
+  if (!story) return;
+  var s = document.createElement('script');
+  s.src = 'unlock.js';
+  s.async = false;
+  document.body.appendChild(s);
+})();
+</script>
+<script>
+/* ── v19.18 默认时间暂停 ────────────────────────────────────────────────
+   开局进入「时间流动 · 已暂停」：不自动推进；#rtbar 上有「⏸ 已暂停」胶囊，
+   点它（或原来的 ⏸ 暂停 / ▶ 继续 按钮）一键继续，恢复后仍按 rt.base / rt.speed 走。
+   不干预的情况：?rt=0（手动推进）、玩家自己选过「手动」、?paused=0、「面对现实」难度。
+   只动时间开关，不动 K 线 / 点阵 / HUD 这些非推进型刷新。*/
+(function () {
+  var qs;
+  try { qs = new URLSearchParams(location.search); } catch (e) { return; }
+  var rtParam = qs.get('rt');
+  if (rtParam === '0') return;                                  /* 显式手动模式 */
+  var story = qs.get('story2') === '1';
+  var manualPref = false;
+  try { manualPref = localStorage.getItem('baker.v193.manual') === '1'; } catch (e) { }
+  if (!rtParam && manualPref) return;                            /* 玩家自己选的手动 */
+  var wantPaused = qs.get('paused') !== '0';
+  var settled = false, bar = null, mo = null;
+
+  function ctl() { return window.__rtCtl; }
+  function st() { var c = ctl(); return c && c.state; }
+
+  function apply() {
+    var c = ctl(), s = c && c.state;
+    if (!c || !s) return;
+    if (settled || window.__rtLocked) { decorate(); return; }
+    if (!s.on) {
+      if (story) { decorate(); return; }                         /* 剧情会话不改时间开关，只保证暂停 */
+      if (window.BakerPush193 && window.BakerPush193.setMode) {
+        try { window.BakerPush193.setMode('auto'); }             /* 走 v19.3 的模式条，别让内部状态打架 */
+        catch (e) { s.on = true; c.start(); c.render(); }
+      } else { s.on = true; c.start(); c.render(); }
+    }
+    s.paused = wantPaused;
+    try { c.render(); } catch (e) { }
+    decorate();
+  }
+
+  function decorate() {
+    var b = document.getElementById('rtbar');
+    if (!b) return;
+    var s = st();
+    var show = !!(s && s.on && s.paused && !window.__rtLocked);
+    var chip = b.querySelector('.rtpause');
+    if (!show) { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); return; }
+    if (chip) return;
+    chip = document.createElement('span');
+    chip.className = 'rtpause';
+    chip.setAttribute('data-act', 'rt-toggle');
+    chip.setAttribute('title', '时间已暂停 · 点此继续');
+    chip.textContent = '⏸ 已暂停';
+    b.insertBefore(chip, b.firstChild);
+  }
+
+  function watch() {
+    var b = document.getElementById('rtbar');
+    if (b === bar && mo) return;
+    if (mo) mo.disconnect();
+    bar = b;
+    if (!bar) return;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(function () { decorate(); });
+      mo.observe(bar, { childList: true, subtree: true });
+    }
+  }
+
+  /* 玩家自己动过时间开关之后，就不再强推暂停 */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-act="rt-toggle"],[data-act="rt-speed"],[data-act="rt-skip"],[data-m193]')) settled = true;
+  }, true);
+
+  /* 读档后仍在暂停：doLoad 本来就不碰 paused，这里再断言一次，防止别处顺手改回
+     （玩家自己动过时间开关就不覆盖他的选择） */
+  var load = window.__loadSlot;
+  if (typeof load === 'function') {
+    window.__loadSlot = function () {
+      try { return load.apply(this, arguments); }
+      finally {
+        if (!settled && !window.__rtLocked) {
+          var s = st();
+          if (s && s.on) { s.paused = wantPaused; try { ctl().render(); } catch (e) { } }
+        }
+      }
+    };
+  }
+
+  function boot() {
+    apply(); watch();
+    [60, 260, 900, 1800].forEach(function (ms) { setTimeout(apply, ms); });
+    [80, 400, 1200].forEach(function (ms) { setTimeout(watch, ms); });
+    setInterval(function () { watch(); decorate(); }, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

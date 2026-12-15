@@ -1,4 +1,4 @@
-/* v19.20.0 · 实验性入口 K 线引擎验收（Edge headless + CDP）
+/* v19.21.0 · 实验性入口 K 线引擎验收（Edge headless + CDP）
    用法：<node> test/klineexp.js     （脚本自己拉起 8848 静态服务）
    检查：大厅实验入口 / exp-kline 页面加载 / 画布非空 / 引擎在出帧 / 暂停恢复 / 注入 tick / 换主题 / 自检页 PASS */
 'use strict';
@@ -60,10 +60,10 @@ function getText(url) {
   ok('大厅有「实验性入口 · 实时 K 线引擎」', /实验性入口 · 实时 K 线引擎/.test(idx));
   ok('实验入口链接到 exp-kline.html', /href="exp-kline\.html"/.test(idx));
   ok('实验入口附自检与说明链接', /href="exp-kline-selfcheck\.html"/.test(idx) && /exp-kline\.html[^"]*"|docs\/v19\.20-实验性K线引擎\.md/.test(idx));
-  ok('sw.js 版本 baker-v19.20.0', /VERSION\s*=\s*'baker-v19\.20\.0'/.test(sw));
+  ok('sw.js 版本 baker-v19.21.0', /VERSION\s*=\s*'baker-v19\.21\.0'/.test(sw));
   ok('sw.js 预缓存 4 个实验文件', /\.\/exp-kline\.html/.test(sw) && /\.\/exp-kline-engine\.js/.test(sw) && /\.\/exp-kline-engine\.css/.test(sw) && /\.\/exp-kline-selfcheck\.html/.test(sw));
   ok('exp-kline.html 用 exp-kline-engine 资源', /exp-kline-engine\.js/.test(exp) && /exp-kline-engine\.css/.test(exp));
-  ok('大厅版本号升 19.20.0', (idx.match(/19\.20\.0/g) || []).length >= 4);
+  ok('大厅版本号升 19.21.0', (idx.match(/19\.21\.0/g) || []).length >= 4);
 
   /* 3) URL 200 */
   const files = ['index.html', 'exp-kline.html', 'exp-kline-selfcheck.html', 'exp-kline-engine.js', 'exp-kline-engine.css', 'docs/v19.20-实验性K线引擎.md'];

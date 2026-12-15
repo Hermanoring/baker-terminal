@@ -163,7 +163,7 @@
         <kbd>滚轮</kbd> 以光标为锚缩放 · <kbd>拖拽</kbd> 往回看历史 ·
         <kbd>双击</kbd> 复位视图 · <kbd>←</kbd><kbd>→</kbd> 平移（配合 <kbd>Shift</kbd> 加速）·
         <kbd>+</kbd><kbd>-</kbd> 缩放 · <kbd>0</kbd> 复位 · <kbd>End</kbd> 回到最新 ·
-        <kbd>Esc</kbd> 收起十字线。触屏支持拖拽与双指捏合。
+<kbd>Esc</kbd> 收起十字线 · <kbd>空格</kbd> 暂停/继续行情。触屏支持拖拽与双指捏合。
       </div>
       <div class="note">
         行情停止后引擎会彻底停帧（空闲零 CPU）；末价 2.6 秒内的呼吸光点结束同样停帧。
@@ -241,6 +241,17 @@ KlineEngine.createPanel('#stage', { feed })</pre>
     btnPause.textContent = paused ? '继续行情' : '暂停行情';
     document.getElementById('lamp').setAttribute('data-state', paused ? 'warn' : 'run');
     m.link.textContent = paused ? 'PAUSED' : 'SIM';
+  });
+
+  /* ---- 空格：暂停 / 继续 行情 ---- */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var k = ev.key;
+    if (k !== ' ' && k !== 'Space' && k !== 'Spacebar') return;
+    var t = ev.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(String(t.tagName || '').toUpperCase()) || t.isContentEditable)) return;
+    ev.preventDefault();
+    btnPause.click();
   });
 
   document.getElementById('btn-inject').addEventListener('click', function () {

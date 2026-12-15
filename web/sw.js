@@ -5,7 +5,7 @@
    - 静态资源（js/css/png/webmanifest）→ 陈旧先给（cache-first + 后台更新）
    - 只处理同源 GET；跨源一律放行
 */
-const VERSION = 'baker-v19.20.0';
+const VERSION = 'baker-v19.21.0';
 const CACHE = 'baker-' + VERSION;
 
 const PRECACHE = [

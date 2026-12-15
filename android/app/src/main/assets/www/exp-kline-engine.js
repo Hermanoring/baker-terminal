@@ -559,6 +559,7 @@
     });
 
     this.intervalMs = options.intervalMs || 1000;
+    this.fmtTime = typeof options.fmtTime === 'function' ? options.fmtTime : null;
     this.state = {
       barSpacing: options.barSpacing || DEFAULT_SPACING,
       offset: 0,          // 0 = 贴右跟随；>0 = 往回看（内容右移）
@@ -594,6 +595,14 @@
   Chart.prototype.on = function (evt, cb) {
     (this._listeners[evt] || (this._listeners[evt] = [])).push(cb);
     return this;
+  };
+
+  /** 时间轴/悬停时间标签：可被 options.fmtTime 接管（正式版用游戏时间 Dxx HH:MM） */
+  Chart.prototype._timeLabel = function (t) {
+    if (this.fmtTime) {
+      try { return String(this.fmtTime(t)); } catch (e) { /* ignore */ }
+    }
+    return fmtAxisTime(t, this.intervalMs);
   };
 
   Chart.prototype._emit = function (evt, payload) {
@@ -1202,7 +1211,7 @@
       ctx.fillText(ptxt, plot.w + (L.axisW - 1) / 2, hy + 0.5);
 
       // 时间轴标签
-      var tt = fmtAxisTime(s.t[st.hoverIndex], this.intervalMs);
+      var tt = this._timeLabel(s.t[st.hoverIndex]);
       ctx.font = th.font;
       var tw = ctx.measureText(tt).width + 10;
       ctx.fillStyle = th.line2;
@@ -1230,7 +1239,7 @@
     var i;
     for (i = start; i <= range.to; i += stepBars) {
       if (i < 0 || i >= this.series.length) continue;
-      out.push({ x: this.xOfIndex(i), text: fmtAxisTime(this.series.t[i], this.intervalMs) });
+      out.push({ x: this.xOfIndex(i), text: this._timeLabel(this.series.t[i]) });
     }
     return out;
   };
@@ -1572,7 +1581,7 @@
       var pct = prev ? (chg / prev) * 100 : 0;
       var cls = chg > 0 ? 'up' : (chg < 0 ? 'down' : 'flat');
       var html = '<span class="klx-readout__sym">' + symbol + '</span>';
-      html += '<span class="klx-readout__tf">' + fmtAxisTime(b.t, chart.intervalMs) + '</span>';
+      html += '<span class="klx-readout__tf">' + (chart._timeLabel ? chart._timeLabel(b.t) : fmtAxisTime(b.t, chart.intervalMs)) + '</span>';
       html += '<span class="klx-readout__row">';
       html += '<i>开</i><b>' + fmtPrice(b.o) + '</b>';
       html += '<i>高</i><b>' + fmtPrice(b.h) + '</b>';

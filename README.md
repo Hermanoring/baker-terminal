@@ -1,7 +1,7 @@
 # BAKER TERMINAL · 泰拉 / 塔卫二联合交易终端
 
 > 浏览器 / Electron 桌面 / Android 三端一致的本地交易模拟终端。
-> 版本：**v19.20.0**（2026-12-15）｜纯静态前端，无后端、无网络请求、零运行时依赖。
+> 版本：**v19.21.0**（2026-12-16）｜纯静态前端，无后端、无网络请求、零运行时依赖。
 
 ![大厅](docs/screenshots/lobby.png)
 
@@ -101,7 +101,8 @@ build/          图标、截图与打包辅助脚本
 ## 文档
 
 - [docs/HANDOFF.md](docs/HANDOFF.md)：基线状态、发版流程（§6.4/§6.5）、坑点（§6.4）、交接
-- [docs/v19.20-实验性K线引擎.md](docs/v19.20-实验性K线引擎.md)：最新版说明（实验性入口 · KlineEngine 1.0.0）
+- [docs/v19.21-官方K线引擎.md](docs/v19.21-官方K线引擎.md)：最新版说明（官方 K 线驱动替换为 KlineEngine 1.0 + 空格暂停/继续 + 时间流动增量 push）
+- [docs/v19.20-实验性K线引擎.md](docs/v19.20-实验性K线引擎.md)：实验性入口说明（KlineEngine 1.0.0）
 - [docs/v19.19-消息中心与设置.md](docs/v19.19-消息中心与设置.md)：上一版说明
 - [docs/roadmap.md](docs/roadmap.md)：版本路线
 - [docs/v19.14-演出升级.md](docs/v19.14-演出升级.md)：剧情 2.0 演出系统
@@ -121,12 +122,14 @@ node test/settings.js      # 设置中心 30 项
 node test/msgcenter.js     # 消息中心 63 项
 node test/lobby.js         # 大厅入口 11 项
 node test/klineexp.js      # 实验性入口 · K 线引擎 23 项（含引擎自检 73/73）
+node test/v1921ui.js       # 官方 K 线引擎替换 · 空格暂停/继续 23 项（Edge headless）
 ```
 
 > 测试脚本自起本地静态服务并驱动 Edge headless（需要本机 Edge 与 Python）；纯引擎测试仅需 Node。
 
 ## 版本历史（近期）
 
+- **v19.21.0** 官方 K 线引擎替换：自由/剧情模式 K 线由 KlineEngine 1.0 驱动（蜡烛+MA/EMA+量+十字线+缩放平移），时间流动/手动推进走增量 push，空格键暂停/继续时间流动，旧实现留档 `backup/v19.20.0-kline-legacy/`
 - **v19.20.0** 实验性入口：实时 K 线引擎 KlineEngine 1.0.0（`exp-kline.html` / 自检 73 项 / `test/klineexp.js` 23 项）；不改游戏引擎与剧情
 - **v19.19.0** 消息中心重写、关注按钮、事件盘修复、第一幕信息流解锁、设置中心；出包 APK / Setup / Portable
 - **v19.18.2** 大厅「自由模式 · 正式入口（v19 稳定线）」+ 剧情 2.0 置顶，双正式入口规则写入 HANDOFF

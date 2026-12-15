@@ -102,7 +102,7 @@
   <header>
     <div class="mark">◈</div>
     <h1>BAKER TERMINAL</h1>
-    <p class="sub">与式原型 v19.20.0 · 泰拉 / 塔卫二联合交易终端 · <b>剧情模式 2.0</b> · 五幕六结局 · 15 张 CG 沉浸演出 · 终端美术层 · 分支隐藏数值 · 选择真落单 · 多视图 · 媒体生态 · 双轨世界 · 季度报表 · 百科信息库 · 可存档 · <b>实验性 K 线引擎入口</b></p>
+    <p class="sub">与式原型 v19.21.0 · 泰拉 / 塔卫二联合交易终端 · <b>剧情模式 2.0</b> · 五幕六结局 · 15 张 CG 沉浸演出 · 终端美术层 · 分支隐藏数值 · 选择真落单 · 多视图 · 媒体生态 · 双轨世界 · 季度报表 · 百科信息库 · 可存档 · <b>实验性 K 线引擎入口</b></p>
   </header>
 
   <section class="modes">
@@ -158,7 +158,7 @@
     <div class="mode" style="border-color:#f5e300;background:linear-gradient(120deg,rgba(245,227,0,.12),transparent 62%)">
       <div class="tag">正式</div>
       <h2>自由模式 · 正式入口 <span style="color:#7fe0b0;font-size:12px;border:1px solid #2f5a3d;padding:1px 8px;vertical-align:2px">v19 稳定线</span></h2>
-      <p class="lead">这里是自由模式的正式入口，与大厅版本卡不同：版本卡是「这一版改了什么」，这里是「现在玩哪一版」。入口固定跟随 19.x 稳定线（当前 19.20.0），存档命名空间固定在 <code>baker.v19…</code>，换补丁版不丢档。</p>
+      <p class="lead">这里是自由模式的正式入口，与大厅版本卡不同：版本卡是「这一版改了什么」，这里是「现在玩哪一版」。入口固定跟随 19.x 稳定线（当前 19.21.0），存档命名空间固定在 <code>baker.v19…</code>，换补丁版不丢档。</p>
       <div class="ents">
         <a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;v=19">复杂 · 单人<small>全机制 · 正式线</small></a>
         <a class="ent" href="app.html?mode=complex&amp;seat=multi&amp;v=19">复杂 · 多人<small>多席位</small></a>
@@ -625,7 +625,26 @@
       </div>
     </div>
 
-        <div class="mode" style="border-color:#7fe0b0">
+                <div class="mode" style="border-color:#7fe0b0">
+      <div class="tag">32</div>
+<h2>v19.21.0 · 官方 K 线引擎替换 · 空格暂停/继续 <span style="color:#7fe0b0">实装</span></h2>
+<p class="lead">用 KlineEngine 1.0 替换自由模式与剧情模式 2.0 的官方 K 线驱动（保留旧 DOM 与公开接口，数据层 BakerK193 不变）；新增空格键暂停/继续时间流动；时间流动与手动推进改走新引擎 <code>pushBar</code> 增量模式，拖动/缩放视图不再被新帧重置。</p>
+<ul>
+<li><b>官方 K 线驱动</b>：<code>ui193k.js</code> 重写为 KlineEngine.Chart 适配层，蜡烛/影线/MA5/10/20/量副图/十字线/缩放/拖拽/末价脉冲全部走新引擎；分时视图保留旧折线</li>
+<li><b>时间显示</b>：引擎支持 <code>fmtTime</code> 注入，官方时间轴显示 <code>Dxx HH:MM</code></li>
+<li><b>增量模式</b>：时间流动/推进只对变化末根/新增根 <code>pushBar</code>，用户平移偏移保留；切换品种/周期/视图才整表 <code>setBars</code></li>
+<li><b>空格</b>：官方终端空格 = 暂停/继续时间流动（剧情演出/输入控件/设置模态/时间锁定时让位）；<code>exp-kline.html</code> 空格 = 暂停/继续行情</li>
+<li><b>留档</b>：旧驱动快照在 <code>backup\v19.20.0-kline-legacy\</code>，回滚说明见 README</li>
+<li><b>说明</b>：<a style="color:#7fe0b0" href="docs/v19.21-官方K线引擎.md">docs/v19.21-官方K线引擎.md</a></li>
+</ul>
+<div class="ents">
+<a class="ent gold" href="app.html?mode=complex&amp;seat=solo&amp;imm=1&amp;v=19&amp;rt=1">看官方 K 线<small>复杂 · 单人 · 时间流动</small></a>
+<a class="ent" href="docs/v19.21-官方K线引擎.md">实装说明<small>v19.21.0</small></a>
+<a class="ent" href="exp-kline.html">实验入口<small>KlineEngine 1.0</small></a>
+</div>
+</div>
+
+<div class="mode" style="border-color:#7fe0b0">
       <div class="tag">31</div>
 <h2>v19.20.0 · 实验性 K 线引擎入口 <span style="color:#7fe0b0">实装</span></h2>
 <p class="lead">把新 K 线引擎（KlineEngine 1.0，模板移植）接进 BAKER TERMINAL 的实验性入口：实时 tick 驱动、秒级到分时自动聚合、平滑均线、成交量副图、自适应价格轴、缩放/拖拽/键盘、十字线，独立于自由与剧情模式，不动任何正式入口存档。</p>
@@ -729,7 +748,7 @@
     <div class="lab"><h3>双轨才是核心</h3><p>事件轨写事实、新闻轨写说法。你看到的价格里同时有「已发生的真相」和「被相信的传言」，两条轨的差就是钱。</p></div>
     <div class="gold"><h3>滞后才值钱</h3><p>报道总比事件晚 1–3 回合。谁先把「库存异常 + 多视角口径打架」拼出来，谁就吃到定价不足的那一段。</p></div>  </section>
 
-  <footer>BAKER TERMINAL v19.20.0 — 全流程本地运行，无外部依赖 · 事件与新闻双轨逐局随机生成 · 12 家媒体 28 名记者四类稿件 · 经营/基金/代币/股票与交易共用同一资金库 · 剧情模式独立存档 · 15 张剧情 CG 离线可看 · 现货 12 种 · 28 品种订单簿 · 八步运营日结与对账</footer>
+  <footer>BAKER TERMINAL v19.21.0 — 全流程本地运行，无外部依赖 · 事件与新闻双轨逐局随机生成 · 12 家媒体 28 名记者四类稿件 · 经营/基金/代币/股票与交易共用同一资金库 · 剧情模式独立存档 · 15 张剧情 CG 离线可看 · 现货 12 种 · 28 品种订单簿 · 八步运营日结与对账</footer>
   <script src="pwa.js"></script>
 <script src="ef-theme.js"></script>
 <script>

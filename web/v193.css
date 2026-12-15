@@ -128,3 +128,21 @@
   .k193-info { font-size: 10.5px; gap: 6px; }
   #m193bar .rtbtn { padding: 5px 8px; }
 }
+
+/* ══ v19.21 · KlineEngine 官方 K 线驱动：主题变量（与 exp-kline-engine.css 同源） ══ */
+#pane-kline .k193-body {
+  --klx-bg:        #0b0c08;
+  --klx-bg-top:    #101108;
+  --klx-bg-bottom: #08090a;
+  --klx-grid:      #33352a;
+  --klx-line:      #33352a;
+  --klx-line2:     #4a4c3a;
+  --klx-ink:       #cfc7b4;
+  --klx-dim:       #8b8979;
+  --klx-acc:       #f5e300;
+  --klx-acc-lo:    #8a8100;
+  --klx-up:        #e04a2a;
+  --klx-down:      #7fc25a;
+  --klx-cool:      #6fa8b8;
+  --klx-ma2:       #6fa8b8;
+}
